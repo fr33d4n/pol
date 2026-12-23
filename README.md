@@ -18,20 +18,40 @@ Controles del adulto durante la partida:
 |---|---|
 | Esc mantenida | Sale de pantalla completa y vuelve al inicio |
 | Ctrl + → | Pasa al capítulo siguiente |
+| Ctrl + ↑ / Ctrl + ↓ | Sube o baja un nivel el juego en curso (y lo reinicia) |
 | Ctrl + Intro | Vuelve a la pantalla inicial |
 
-## La historia (fase A, 3½–4 años)
+## La historia
 
-1. **Teclas** – Bip duerme en el garaje; cada tecla lo va despertando. Las letras muestran un dibujo que empieza por ellas y los números traen esa cantidad de coches, contados en voz alta.
-2. **Conducir** – Bip sigue al ratón (sin clic) y atrapa burbujas con letras y números.
-3. **Tocar** – Clic en cada animal para que suba al remolque; la voz dice su nombre. Tras 12 toques acumulados, Bip empieza a pedir un animal concreto.
-4. **Saltar** – La barra espaciadora hace saltar a Bip sobre los charcos. Al principio Bip se para a esperar delante de cada charco.
+Cada capítulo tiene dos partes: una página de historia, que se lee con calma (sin nada que tocar salvo el botón ▶ o la tecla Intro), y después el juego.
+
+1. **Teclas** – Bip duerme en el garaje y las teclas lo despiertan. Las letras muestran un dibujo que empieza por ellas y los números traen esa cantidad de coches, contados en voz alta.
+2. **Conducir** – Bip sigue al ratón (sin clic) y atrapa burbujas.
+3. **Tocar** – Clic en los animales para que suban al remolque; la voz dice su nombre.
+4. **Contar** – Bip pide una cantidad de globos y hay que tocar el grupo que la tiene.
+5. **Saltar** – La barra espaciadora hace saltar a Bip sobre los charcos.
 
 Después hay una fiesta con fuegos artificiales y Bip se va a dormir: ahí termina la sesión.
 
+## Niveles que se ajustan solos
+
+Cada juego tiene su propia escalera de niveles y todos empiezan en el más fácil. Se sube un nivel tras **tres aciertos seguidos a la primera** y se baja uno tras **dos fallos seguidos** (después de bajar hacen falta dos aciertos más para volver a subir). El nivel se guarda, así que cada sesión continúa donde lo dejó. Un fallo nunca penaliza: el juego enseña la respuesta y deja volver a intentarlo.
+
+| Juego | Escalera |
+|---|---|
+| Teclas | Cualquier tecla → Bip pide vocales → las diez primeras letras → todo el abecedario → letras y números. Un dibujo del teclado señala la tecla; cada nivel tarda más en aparecer. |
+| Conducir | Atrapar cualquier burbuja → Bip pide un número concreto entre varios: hasta 5, 10, 20, 30, 50 y 100. |
+| Tocar (por idioma) | Tocar libremente → encontrar el animal que pide Bip entre 2 → entre 3 → se suman animales salvajes → entre 4. Cada sesión usa pocos animales, mezclando nuevos y ya sabidos. |
+| Contar | Cantidades hasta 4 con dos opciones muy distintas → hasta 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150 y 200, con tres opciones cada vez más parecidas. Desde 10, a veces es al revés: se ve el grupo y se elige el número. |
+| Saltar | Bip se para ante cada charco → frena mucho → frena poco → no frena → va más rápido. |
+
+La pantalla inicial muestra el nivel de cada juego. Si el nivel no encaja con el niño (por ejemplo, ya sabe contar más), `Ctrl + ↑` durante el juego lo sube sin esperar.
+
+Las escaleras están en `src/core/levels.ts` (regla de subida y bajada) y al principio de cada archivo de `src/games/`.
+
 ## Progreso
 
-El juego guarda en el propio ordenador los ajustes y el progreso del niño: historias y capítulos completados, charcos saltados y pisados, y aciertos y fallos al buscar cada animal en cada idioma. Con eso adapta la dificultad (cuándo Bip empieza a pedir un animal concreto, cuánto espera delante de un charco) y muestra un resumen en la pantalla inicial.
+El juego guarda en el propio ordenador los ajustes y el progreso del niño: nivel de cada juego, historias y capítulos completados, y aciertos y fallos al buscar cada animal en cada idioma. La pantalla inicial muestra un resumen.
 
 Los datos viven en el navegador Edge de ese ordenador: no se comparten con otros equipos y se pierden si se borran los datos de navegación del sitio.
 
@@ -60,6 +80,7 @@ Dónde está cada cosa:
 
 - `src/content.ts` – vocabulario, letras y textos de la historia en los tres idiomas.
 - `src/games/` – un archivo por minijuego.
+- `src/core/levels.ts` – niveles que se ajustan solos.
 - `src/main.ts` – pantalla inicial e hilo de la historia.
 - `src/core/voice.ts` – voz sintética (aquí se enchufarían grabaciones propias).
 - `src/core/audio.ts` – efectos de sonido sintetizados.

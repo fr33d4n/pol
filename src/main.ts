@@ -1,17 +1,30 @@
 import './style.css';
-import { ANIMALS, BYE, CHAPTER_TEXT, PARTY_TEXT, PRAISE, SLEEP_TEXT, STORY, TAP_FIND_TEXT } from './content';
+import {
+  ANIMALS,
+  BYE,
+  CHAPTER_TEXT,
+  DONE_TEXT,
+  DRIVE_ASK_TEXT,
+  KEYS_ASK_TEXT,
+  PARTY_TEXT,
+  SLEEP_TEXT,
+  STORY,
+  TAP_FIND_TEXT,
+} from './content';
 import { sfx, unlockAudio } from './core/audio';
 import { makeBip } from './core/bip';
-import { burst, el, H, pick, rand, Scope, shuffle, stagePoint, W, wait } from './core/fx';
-import { FIND_AFTER, knownAnimals, recordChapter, recordStory, save, settings, stats } from './core/store';
+import { burst, el, H, rand, Scope, shuffle, stagePoint, W, wait } from './core/fx';
+import { levelOf, nudge, SKILLS } from './core/levels';
+import { knownAnimals, recordChapter, recordStory, save, settings, stats } from './core/store';
 import { onVoices, say, stopVoice, voiceName } from './core/voice';
+import { COUNT_MAX, countGame } from './games/count';
 import { driveGame } from './games/drive';
 import { jumpGame } from './games/jump';
 import { keysGame } from './games/keys';
 import { tapGame } from './games/tap';
 import type { ChapterId, Game, GameFactory, Lang } from './types';
 
-const GAMES: Record<ChapterId, GameFactory> = { keys: keysGame, drive: driveGame, tap: tapGame, jump: jumpGame };
+const GAMES: Record<ChapterId, GameFactory> = { keys: keysGame, drive: driveGame, tap: tapGame, count: countGame, jump: jumpGame };
 
 const stage = document.getElementById('stage')!;
 const band = document.getElementById('band')!;
@@ -22,6 +35,7 @@ let scene: HTMLElement = el('div', 'scene', null);
 let runId = 0; // cambia al abortar: las esperas pendientes dejan de continuar
 let current: Game | null = null;
 let skip: (() => void) | null = null;
+let relevel: ((delta: number) => void) | null = null;
 let playing = false;
 let wasFullscreen = false;
 
@@ -55,6 +69,13 @@ function setStars(n: number, total: number) {
   [...bandStars.children].forEach((c, i) => c.classList.toggle('on', i < n));
 }
 
+/** Aviso breve para el adulto. */
+function toast(text: string) {
+  stage.querySelector('.toast')?.remove();
+  const t = el('div', 'toast', stage, text);
+  setTimeout(() => t.remove(), 2800);
+}
+
 function firework(parent: HTMLElement, x = rand(200, W - 200), y = rand(220, 520)) {
   burst(parent, x, y, 26, 280);
   sfx.boom();
@@ -70,6 +91,9 @@ addEventListener(
     if (e.ctrlKey && e.key === 'ArrowRight') {
       e.stopImmediatePropagation();
       skip?.();
+    } else if (e.ctrlKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.stopImmediatePropagation();
+      relevel?.(e.key === 'ArrowUp' ? 1 : -1);
     } else if (e.ctrlKey && e.key === 'Enter') {
       e.stopImmediatePropagation();
       showStart();
@@ -109,14 +133,22 @@ const GAME_LABEL: Record<ChapterId, string> = {
   keys: '⌨️ Teclas',
   drive: '🖱️ Conducir',
   tap: '👆 Tocar',
+  count: '🎈 Contar',
   jump: '⬆️ Saltar',
 };
+
+/** "nivel 3 de 18", con una pista de lo que significa cuando ayuda. */
+function levelLabel(ch: ChapterId, lang: Lang): string {
+  const lv = levelOf(ch, lang);
+  return `nivel ${lv + 1} de ${SKILLS[ch].max + 1}` + (ch === 'count' ? ` (hasta ${COUNT_MAX[lv]})` : '');
+}
 
 function showStart() {
   runId++;
   current?.stop();
   current = null;
   skip = null;
+  relevel = null;
   playing = false;
   stopVoice();
   setBand(null);
@@ -127,7 +159,7 @@ function showStart() {
   el('p', 'subtitle', sc, 'y la fiesta de la granja');
 
   const play = el('button', 'play', sc);
-  makeBip(play, 270, 170, 152);
+  makeBip(play, 236, 150, 134);
   el('span', 'play-badge', play, '▶');
   play.onclick = () => void run(STORY, true);
 
@@ -198,14 +230,19 @@ function showStart() {
     const last = stats.lastPlayed ? new Date(stats.lastPlayed).toLocaleDateString('es-ES') : 'todavía no ha jugado';
     const known = knownAnimals(settings.lang);
     progressInfo.textContent =
-      `Progreso: ${stats.stories} ${stats.stories === 1 ? 'historia completa' : 'historias completas'} · ${stats.jumps} charcos saltados · última partida: ${last}` +
+      `Progreso: ${stats.stories} ${stats.stories === 1 ? 'historia completa' : 'historias completas'} · última partida: ${last}` +
       (known.length ? ` · reconoce en ${LANG_LABEL[settings.lang].toLowerCase()}: ${known.join(' ')}` : '');
+    levelInfo.textContent =
+      'Niveles (suben solos con los aciertos): ' +
+      STORY.map((ch) => `${GAME_LABEL[ch].split(' ')[0]} ${levelOf(ch, settings.lang) + 1}`).join(' · ') +
+      ` · contar hasta ${COUNT_MAX[levelOf('count', settings.lang)]}`;
   };
+  const levelInfo = el('p', 'info', panel);
   refreshProgress();
   panel.appendChild(voiceInfo);
   refreshVoice();
   onVoices(() => voiceInfo.isConnected && refreshVoice());
-  el('p', 'info', panel, `Para salir: mantén pulsada la tecla Esc.  ·  Ctrl + → pasa al capítulo siguiente.  ·  Ctrl + Intro vuelve aquí.  ·  Versión ${__BUILD__}`);
+  el('p', 'info', panel, `Salir: mantén pulsado Esc  ·  Ctrl+→ capítulo siguiente  ·  Ctrl+↑ / Ctrl+↓ sube o baja el nivel del juego  ·  Ctrl+Intro vuelve aquí  ·  Versión ${__BUILD__}`);
 }
 
 // ------------------------------------------------------------------ Historia
@@ -219,7 +256,7 @@ async function run(chapters: ChapterId[], full: boolean) {
     if (id !== runId) return;
     await playChapter(ch);
     if (id !== runId) return;
-    await celebrate();
+    await celebrate(ch);
     if (id !== runId) return;
   }
   if (!full) return showStart();
@@ -242,40 +279,85 @@ async function driveBy() {
   await wait(2300);
 }
 
+/** Decorado de la página de historia de cada capítulo. */
+const STORY_SCENE: Record<ChapterId, string> = { keys: 'garage', drive: 'meadow', tap: 'farm', count: 'farm', jump: 'road' };
+
+/** El texto cambia cuando el niño ha subido de nivel y Bip ya pide cosas concretas. */
+function chapterText(ch: ChapterId, lang: Lang): string {
+  const lv = levelOf(ch, lang);
+  if (ch === 'keys' && lv > 0) return KEYS_ASK_TEXT[lang];
+  if (ch === 'drive' && lv > 0) return DRIVE_ASK_TEXT[lang];
+  if (ch === 'tap' && lv > 0 && voiceName(lang)) return TAP_FIND_TEXT[lang];
+  return CHAPTER_TEXT[ch][lang];
+}
+
+/**
+ * Un capítulo tiene dos partes separadas: primero la página de historia, que se
+ * lee con calma y sin nada que tocar salvo el botón de seguir, y después el juego.
+ */
 function playChapter(ch: ChapterId): Promise<void> {
   return new Promise((resolve) => {
     const lang = settings.lang;
-    const text = ch === 'tap' && stats.taps >= FIND_AFTER ? TAP_FIND_TEXT[lang] : CHAPTER_TEXT[ch][lang];
-    const root = newScene('');
-    setBand(text);
-    const intro = settings.narrator === 'voice' ? say(text, lang) : Promise.resolve();
+    const page = new Scope();
+    let game: Game | null = null;
     let ended = false;
     const finish = () => {
       if (ended) return;
       ended = true;
       skip = null;
+      relevel = null;
       current = null;
-      game.stop();
+      page.dispose();
+      game?.stop();
       resolve();
     };
-    const done = () => {
-      if (!ended) recordChapter(ch);
-      finish();
+    const startGame = () => {
+      if (ended) return;
+      page.dispose();
+      game?.stop();
+      stopVoice();
+      const root = newScene('');
+      setBand(chapterText(ch, lang));
+      const done = () => {
+        if (!ended) recordChapter(ch);
+        finish();
+      };
+      game = GAMES[ch]({ root, lang, done, progress: setStars });
     };
-    const game = GAMES[ch]({ root, lang, intro, done, progress: setStars });
-    current = game;
+    current = {
+      stop: () => {
+        page.dispose();
+        game?.stop();
+      },
+    };
     skip = finish;
+    // El adulto corrige el nivel a mano: el juego vuelve a empezar con el nuevo.
+    relevel = (delta) => {
+      nudge(ch, lang, delta);
+      startGame();
+      toast(`${GAME_LABEL[ch]}: ${levelLabel(ch, lang)}`);
+    };
+
+    const text = chapterText(ch, lang);
+    const sc = newScene(`${STORY_SCENE[ch]} story`);
+    setBand(text);
+    const bip = makeBip(sc, 520, W / 2, 590);
+    if (ch === 'keys') bip.classList.add('asleep');
+    el('button', 'next', sc, '▶').onclick = startGame;
+    page.on<KeyboardEvent>(window, 'keydown', (e) => e.key === 'Enter' && !e.ctrlKey && !e.repeat && startGame());
+    // Si lee la voz, el juego empieza solo al terminar; si lee el adulto, cuando pulse el botón (o Intro).
+    if (settings.narrator === 'voice' && voiceName(lang)) void say(text, lang).then(() => page.timeout(startGame, 700));
   });
 }
 
-async function celebrate() {
+async function celebrate(ch: ChapterId) {
   sfx.fanfare();
-  void say(pick(PRAISE[settings.lang]), settings.lang);
-  for (let i = 0; i < 5; i++) {
+  void say(DONE_TEXT[ch][settings.lang], settings.lang);
+  for (let i = 0; i < 3; i++) {
     burst(scene, rand(200, W - 200), rand(250, 600), 22, 280);
-    await wait(380);
+    await wait(450);
   }
-  await wait(700);
+  await wait(1100);
 }
 
 /** Final de la historia: fiesta con fuegos artificiales que el niño puede lanzar. */

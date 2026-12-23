@@ -28,6 +28,20 @@ export const ANIMALS: Animal[] = [
   { emoji: '🐐', es: ['la', 'cabra'], ca: ['la', 'cabra'], en: ['the', 'goat'] },
 ];
 
+/** Se suman a los de la granja cuando el niño ya los reconoce (niveles altos de "Tocar"). */
+export const WILD_ANIMALS: Animal[] = [
+  { emoji: '🦁', es: ['el', 'león'], ca: ['el', 'lleó'], en: ['the', 'lion'] },
+  { emoji: '🐘', es: ['el', 'elefante'], ca: ["l'", 'elefant'], en: ['the', 'elephant'] },
+  { emoji: '🦒', es: ['la', 'jirafa'], ca: ['la', 'girafa'], en: ['the', 'giraffe'] },
+  { emoji: '🐵', es: ['el', 'mono'], ca: ['el', 'mico'], en: ['the', 'monkey'] },
+  { emoji: '🐯', es: ['el', 'tigre'], ca: ['el', 'tigre'], en: ['the', 'tiger'] },
+  { emoji: '🐻', es: ['el', 'oso'], ca: ["l'", 'os'], en: ['the', 'bear'] },
+  { emoji: '🦓', es: ['la', 'cebra'], ca: ['la', 'zebra'], en: ['the', 'zebra'] },
+  { emoji: '🐧', es: ['el', 'pingüino'], ca: ['el', 'pingüí'], en: ['the', 'penguin'] },
+  { emoji: '🐊', es: ['el', 'cocodrilo'], ca: ['el', 'cocodril'], en: ['the', 'crocodile'] },
+  { emoji: '🐢', es: ['la', 'tortuga'], ca: ['la', 'tortuga'], en: ['the', 'turtle'] },
+];
+
 function withArticle(lang: Lang, a: Animal): string {
   const [art, name] = a[lang];
   return art.endsWith("'") ? art + name : `${art} ${name}`;
@@ -105,7 +119,7 @@ export const FIRST_LETTERS = ['A', 'E', 'I', 'O', 'U', 'M', 'P', 'L', 'S', 'T'];
 
 // ----------------------------------------------------------------- Historia
 
-export const STORY: ChapterId[] = ['keys', 'drive', 'tap', 'jump'];
+export const STORY: ChapterId[] = ['keys', 'drive', 'tap', 'count', 'jump'];
 
 type Texts = Record<Lang, string>;
 
@@ -125,6 +139,11 @@ export const CHAPTER_TEXT: Record<ChapterId, Texts> = {
     ca: 'En Bip ha arribat a la granja. Els animals volen anar a la festa. Toca cada animal perquè pugi al remolc.',
     en: 'Bip is at the farm. The animals want to go to the party. Click each animal so it hops into the trailer.',
   },
+  count: {
+    es: 'Para la fiesta hacen falta globos. Escucha cuántos pide Bip y toca el grupo que tiene justo esos.',
+    ca: 'Per a la festa calen globus. Escolta quants en demana en Bip i toca el grup que en té justament aquests.',
+    en: 'The party needs balloons. Listen to how many Bip asks for and click the group that has exactly that many.',
+  },
   jump: {
     es: '¡Todos a bordo! Pero ha llovido y la carretera está llena de charcos. Pulsa la barra grande para que Bip salte.',
     ca: 'Tothom a bord! Però ha plogut i la carretera és plena de bassals. Prem la barra gran perquè en Bip salti.',
@@ -132,7 +151,19 @@ export const CHAPTER_TEXT: Record<ChapterId, Texts> = {
   },
 };
 
-/** Texto de "Toca" cuando Bip ya pide un animal concreto. */
+/** Textos de los capítulos cuando el niño ya ha subido de nivel y Bip pide algo concreto. */
+export const KEYS_ASK_TEXT: Texts = {
+  es: 'Bip, el coche amarillo, está dormido en su garaje. ¡Hoy hay fiesta en la granja! Busca en el teclado la tecla que pide Bip en sueños para despertarlo.',
+  ca: 'En Bip, el cotxe groc, dorm al seu garatge. Avui hi ha festa a la granja! Busca al teclat la tecla que demana en Bip en somnis per despertar-lo.',
+  en: 'Bip, the yellow car, is asleep in his garage. Today there is a party at the farm! Find on the keyboard the key Bip asks for in his dreams to wake him up.',
+};
+
+export const DRIVE_ASK_TEXT: Texts = {
+  es: '¡Bip ya está despierto! Pero el viento se ha llevado los números del cartel de la fiesta. Escucha qué número busca Bip y condúcelo hasta él con el ratón.',
+  ca: "En Bip ja està despert! Però el vent s'ha endut els números del cartell de la festa. Escolta quin número busca en Bip i porta'l fins a ell amb el ratolí.",
+  en: 'Bip is awake! But the wind has blown away the numbers from the party sign. Listen to which number Bip is looking for and drive him to it with the mouse.',
+};
+
 export const TAP_FIND_TEXT: Texts = {
   es: 'Bip ha llegado a la granja. Los animales quieren ir a la fiesta. Escucha a quién llama Bip y tócalo para que suba al remolque.',
   ca: "En Bip ha arribat a la granja. Els animals volen anar a la festa. Escolta quin animal crida en Bip i toca'l perquè pugi al remolc.",
@@ -153,11 +184,50 @@ export const SLEEP_TEXT: Texts = {
 
 // ------------------------------------------------------------ Frases sueltas
 
-export const PRAISE: Record<Lang, string[]> = {
-  es: ['¡Muy bien!', '¡Genial!', '¡Bravo!', '¡Lo has conseguido!'],
-  ca: ['Molt bé!', 'Genial!', 'Bravo!', 'Ho has aconseguit!'],
-  en: ['Well done!', 'Great job!', 'Hooray!', 'You did it!'],
+/** Lo que dice la voz al terminar cada capítulo: describe lo conseguido. */
+export const DONE_TEXT: Record<ChapterId, Texts> = {
+  keys: { es: '¡Has despertado a Bip!', ca: 'Has despertat en Bip!', en: 'You woke Bip up!' },
+  drive: { es: '¡Los has atrapado todos!', ca: 'Els has atrapat tots!', en: 'You caught them all!' },
+  tap: { es: '¡Todos han subido al remolque!', ca: 'Tots han pujat al remolc!', en: 'Everyone is in the trailer!' },
+  count: { es: '¡Ya tenemos los globos!', ca: 'Ja tenim els globus!', en: 'We have the balloons!' },
+  jump: { es: '¡Has saltado los charcos!', ca: 'Has saltat els bassals!', en: 'You jumped over the puddles!' },
 };
+
+// ------------------------------------------------------ Peticiones de Bip
+
+/** "Atrapa el 7" */
+export function catchIt(lang: Lang, n: string): string {
+  return lang === 'en' ? `Catch number ${n}.` : `Atrapa el ${n}.`;
+}
+
+/** "Pulsa la eme" / "Pulsa el 4" */
+export function pressIt(lang: Lang, ch: string): string {
+  const digit = /\d/.test(ch);
+  if (lang === 'es') return digit ? `Pulsa el ${ch}.` : `Pulsa la ${letterName(lang, ch)}.`;
+  if (lang === 'ca') return digit ? `Prem el ${ch}.` : `Prem la ${letterName(lang, ch)}.`;
+  return `Press ${ch}.`;
+}
+
+/** "¿Dónde hay 3 globos?" */
+export function whereAre(lang: Lang, n: number): string {
+  if (lang === 'es') return n === 1 ? '¿Dónde hay un globo?' : `¿Dónde hay ${n} globos?`;
+  if (lang === 'ca') return n === 1 ? 'On hi ha un globus?' : `On hi ha ${n} globus?`;
+  return n === 1 ? 'Where is one balloon?' : `Where are ${n} balloons?`;
+}
+
+export const HOW_MANY: Texts = { es: '¿Cuántos globos hay?', ca: 'Quants globus hi ha?', en: 'How many balloons are there?' };
+
+/** "Mira, aquí hay 3." */
+export function hereAre(lang: Lang, n: number): string {
+  if (lang === 'es') return n === 1 ? 'Mira, aquí hay uno.' : `Mira, aquí hay ${n}.`;
+  if (lang === 'ca') return n === 1 ? "Mira, aquí n'hi ha un." : `Mira, aquí n'hi ha ${n}.`;
+  return n === 1 ? 'Look, here is one.' : `Look, here are ${n}.`;
+}
+
+/** "¡Sí, 3!" */
+export function yes(lang: Lang, n: number): string {
+  return lang === 'es' ? `¡Sí, ${n}!` : lang === 'ca' ? `Sí, ${n}!` : `Yes, ${n}!`;
+}
 
 export const JUMP_WORD: Texts = { es: '¡Salta!', ca: 'Salta!', en: 'Jump!' };
 

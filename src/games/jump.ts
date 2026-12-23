@@ -1,24 +1,25 @@
 // Salta: la barra espaciadora hace saltar a Bip por encima de los charcos.
-// Al principio Bip se para delante de cada charco y espera; cuando el niño ya
-// ha saltado unos cuantos, solo frena, y si no salta, chapotea (sin penalización).
+// Nivel 0: Bip se para delante de cada charco y espera. 1: frena mucho. 2: frena un poco.
+// 3: no frena. 4 y 5: va cada vez más rápido. Si no salta, chapotea (sin penalización).
 
 import { JUMP_WORD } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, clamp, el, rand, Scope, W } from '../core/fx';
-import { recordJump, stats } from '../core/store';
+import { levelOf, report } from '../core/levels';
+import { recordJump } from '../core/store';
 import { say } from '../core/voice';
 import type { GameFactory } from '../types';
 
-const GOAL = 6;
+const GOAL = 5;
 const BIP_X = 380;
 const GROUND_Y = 655;
-const SPEED = 340; // px/s
+const CRUISE = [340, 340, 340, 340, 390, 440]; // px/s por nivel
+const BRAKE = [0.4, 0.25, 0.55, 1, 1, 1]; // fracción de la velocidad al acercarse a un charco
 const JUMP_V = 900;
 const GRAVITY = 2000;
-const WAIT_FROM = 280; // distancia al charco a la que Bip frena o se para
-const WAIT_STOP = 170;
-const EXPERT_AFTER = 12; // saltos acumulados a partir de los cuales Bip casi no espera
+const WAIT_FROM = 280; // distancia al charco a la que Bip frena
+const WAIT_STOP = 170; // en el nivel 0, distancia a la que se para del todo
 const WATER = ['#4DABF7', '#A5D8FF', '#74C0FC'];
 
 interface Puddle {
@@ -45,23 +46,22 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
   }
   el('div', 'space', kbd);
 
+  const level = () => levelOf('jump', lang);
   let h = 0; // altura de Bip sobre el suelo
   let vy = 0;
-  let speed = SPEED;
+  let speed = CRUISE[level()];
   let offset = 0;
   let count = 0;
   let finished = false;
   let lastCall = 0;
-  // Charcos de esta partida ante los que Bip se para del todo a esperar.
-  const patientUntil = stats.jumps < EXPERT_AFTER ? 3 : 1;
-  progress(0, GOAL);
+  let lastSplashed = false;
   const puddles: Puddle[] = [];
+  progress(0, GOAL);
 
   function spawn() {
-    const x = W + 200;
     const node = el('div', 'puddle', layer);
     const star = el('div', 'jstar emoji', layer, '⭐');
-    puddles.push({ x, node, star, passed: false, called: false });
+    puddles.push({ x: W + 200, node, star, passed: false, called: false });
   }
 
   function jump() {
@@ -95,7 +95,7 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
   }
 
   s.on<KeyboardEvent>(window, 'keydown', (e) => {
-    if (e.repeat) return;
+    if (e.repeat || e.ctrlKey) return;
     if (e.code === 'Space') return jump();
     // Otra tecla: Bip pita y la barra se ilumina para indicar cuál es.
     sfx.honk();
@@ -104,6 +104,7 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
   s.on(root, 'pointerdown', () => sfx.honk());
 
   s.loop((dt) => {
+    const lv = level();
     // Física del salto (siempre a velocidad normal).
     if (h > 0) {
       vy -= GRAVITY * dt;
@@ -116,20 +117,18 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
     bip.style.top = `${GROUND_Y - h}px`;
     bip.style.rotate = `${clamp(-vy / 70, -12, 12)}deg`;
 
-    // ¿Hay un charco justo delante? Entonces Bip frena, o se para a esperar.
+    // ¿Hay un charco justo delante? Según el nivel, Bip se para, frena o sigue.
     const ahead = puddles.find((p) => !p.passed);
     const dist = ahead ? ahead.x - BIP_X : Infinity;
-    let targetSpeed = SPEED;
     const waiting = h === 0 && dist < WAIT_FROM && !finished;
-    if (waiting) {
-      const patient = count < patientUntil;
-      targetSpeed = patient ? (dist < WAIT_STOP ? 0 : SPEED * 0.4) : SPEED * 0.25;
-    }
+    let targetSpeed = CRUISE[lv];
+    if (waiting) targetSpeed = lv === 0 && dist < WAIT_STOP ? 0 : CRUISE[lv] * BRAKE[lv];
     speed += (targetSpeed - speed) * Math.min(1, dt * 10);
     kbd.classList.toggle('now', dist < 520 && h === 0);
+    // "¡Salta!": siempre en los primeros niveles; después, solo tras haber pisado un charco.
     if (ahead && dist < 480 && !ahead.called) {
       ahead.called = true;
-      callJump();
+      if (lv <= 1 || lastSplashed) callJump();
     } else if (waiting && speed < 5 && performance.now() - lastCall > 5000) {
       callJump();
     }
@@ -151,8 +150,11 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
       p.node.style.left = p.star.style.left = `${p.x}px`;
       if (!p.passed && prev > BIP_X && p.x <= BIP_X) {
         p.passed = true;
-        recordJump(h > 40);
-        if (h > 40) success(p);
+        const ok = h > 40;
+        lastSplashed = !ok;
+        recordJump(ok);
+        report('jump', lang, ok);
+        if (ok) success(p);
         else splash();
       }
       if (p.x < -200) {

@@ -1,16 +1,19 @@
-// Toca: animales enormes; al hacer clic en uno, la voz dice su nombre y sube al remolque.
-// Cuando el niño ya domina el clic (FIND_AFTER toques acumulados), Bip pide un animal concreto.
+// Toca: animales enormes que suben al remolque de Bip.
+// Nivel 0: clic en cualquiera y la voz dice su nombre.
+// Nivel 1: Bip pide un animal entre dos. Nivel 2: entre tres.
+// Nivel 3: se suman los animales salvajes. Nivel 4: entre cuatro.
 
-import { ANIMALS, nameIt, whereIs, type Animal } from '../content';
+import { ANIMALS, nameIt, whereIs, WILD_ANIMALS, type Animal } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, el, pick, popIn, Scope, shuffle, stagePoint } from '../core/fx';
-import { FIND_AFTER, recordFind, recordTap, stats } from '../core/store';
-import { say } from '../core/voice';
-import type { GameFactory } from '../types';
+import { levelOf, report } from '../core/levels';
+import { knownAnimals, recordFind, recordTap, stats } from '../core/store';
+import { say, voiceName } from '../core/voice';
+import type { GameFactory, Lang } from '../types';
 
-const GOAL = 6;
-const SLOT_X = [400, 800, 1200];
+const GOAL = 5;
+const POOL = 6; // animales distintos por sesión: pocos, para que se repitan
 const SLOT_Y = 430;
 const SEAT_Y = 722;
 const seatX = (i: number) => 120 + i * 75;
@@ -21,32 +24,54 @@ interface Slot {
   busy: boolean;
 }
 
-export const tapGame: GameFactory = ({ root, lang, intro, done, progress }) => {
+/**
+ * Animales de la sesión: como mucho tres que aún no reconoce en este idioma
+ * (primero los que ya ha empezado a ver) y, para repasar, otros que ya sabe.
+ */
+function sessionAnimals(lang: Lang, all: Animal[]): Animal[] {
+  const known = new Set(knownAnimals(lang));
+  const tries = (a: Animal) => (stats.find[lang][a.emoji] ?? [0, 0]).reduce((x, y) => x + y, 0);
+  const unknown = shuffle(all.filter((a) => !known.has(a.emoji))).sort((a, b) => tries(b) - tries(a));
+  const review = shuffle(all.filter((a) => known.has(a.emoji)));
+  const pool = [...unknown.slice(0, 3), ...review.slice(0, POOL - 3)];
+  for (const a of [...unknown.slice(3), ...review.slice(POOL - 3)]) {
+    if (pool.length >= POOL) break;
+    pool.push(a);
+  }
+  return shuffle(pool);
+}
+
+export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
   const s = new Scope();
   root.classList.add('farm');
   el('div', 'decor sun emoji', root, '☀️');
-  el('div', 'decor tree-a emoji', root, '🌳');
-  el('div', 'decor tree-b emoji', root, '🌳');
   el('div', 'trailer', root);
   const seats = el('div', 'layer', root);
   makeBip(root, 280, 700, 775);
   const layer = el('div', 'layer', root);
 
-  const findMode = stats.taps >= FIND_AFTER;
-  const queue = shuffle(ANIMALS);
+  // Sin voz en este idioma no se puede pedir un animal: se queda en tocar libremente.
+  const hasVoice = !!voiceName(lang);
+  const level = () => (hasVoice ? levelOf('tap', lang) : 0);
+  const start = level();
+  const slotX = start === 1 ? [530, 1070] : start >= 4 ? [245, 615, 985, 1355] : [400, 800, 1200];
+  const queue = sessionAnimals(lang, start >= 3 ? [...ANIMALS, ...WILD_ANIMALS] : ANIMALS);
   let qi = 0;
-  const slots: (Slot | null)[] = [null, null, null];
+  const slots: (Slot | null)[] = slotX.map(() => null);
   let count = 0;
   let finished = false;
-  let target = -1; // casilla del animal pedido en findMode
+  let target = -1; // casilla del animal pedido, o -1 si no se ha pedido ninguno
+  let firstTry = true;
   let askId = 0;
   let lastTap = performance.now();
   progress(0, GOAL);
 
   function fill(i: number) {
-    const animal = queue[qi++ % queue.length];
-    const node = el('div', 'critter', layer);
-    node.style.left = `${SLOT_X[i]}px`;
+    let animal: Animal;
+    do animal = queue[qi++ % queue.length];
+    while (slots.some((sl) => sl?.animal === animal));
+    const node = el('div', slotX.length > 3 ? 'critter small' : 'critter', layer);
+    node.style.left = `${slotX[i]}px`;
     node.style.top = `${SLOT_Y}px`;
     el('span', 'emoji', node, animal.emoji);
     popIn(node);
@@ -66,19 +91,29 @@ export const tapGame: GameFactory = ({ root, lang, intro, done, progress }) => {
     });
   }
 
-  function ask() {
+  /** Pide un animal. Con `help`, el animal pedido se ilumina para que acierte. */
+  function ask(help = false) {
     if (finished) return;
+    if (level() === 0) {
+      // Ha bajado a juego libre: ya no se pide ninguno.
+      target = -1;
+      return;
+    }
     const free = slots.map((sl, i) => (sl && !sl.busy ? i : -1)).filter((i) => i >= 0);
-    if (!free.length) return;
-    if (!free.includes(target)) target = pick(free);
+    if (free.length < 2) return;
+    if (!free.includes(target)) {
+      target = pick(free);
+      firstTry = true;
+    }
     const my = ++askId;
-    void say(whereIs(lang, slots[target]!.animal), lang);
-    // Pista: al rato, el animal pedido se mueve y se repite la pregunta.
+    const sl = slots[target]!;
+    if (help) sl.node.classList.add('glow');
+    void say(whereIs(lang, sl.animal), lang);
+    // Si tarda, el animal pedido se mueve y se repite la pregunta.
     s.timeout(() => {
       if (my !== askId || finished) return;
-      const sl = slots[target];
-      if (sl) wiggle(sl.node);
-      s.timeout(() => my === askId && ask(), 2500);
+      wiggle(sl.node);
+      s.timeout(() => my === askId && ask(help), 2500);
     }, 6000);
   }
 
@@ -88,25 +123,43 @@ export const tapGame: GameFactory = ({ root, lang, intro, done, progress }) => {
     lastTap = performance.now();
     recordTap();
 
-    if (findMode && target >= 0 && i !== target) {
-      // No es el que se pedía: se nombra el que ha tocado y se vuelve a preguntar.
+    if (target < 0 && level() > 0) {
+      // Bip aún no ha dicho a quién llama: el animal saluda, pero no sube.
+      wiggle(slot.node);
+      sfx.tick();
+      return;
+    }
+
+    if (target >= 0 && i !== target) {
+      // No es el que se pedía: se nombra el que ha tocado y se señala el correcto.
       askId++;
-      recordFind(lang, slots[target]!.animal.emoji, false);
+      if (firstTry) {
+        firstTry = false;
+        recordFind(lang, slots[target]!.animal.emoji, false);
+        report('tap', lang, false);
+      }
       sfx.tick();
       slot.node.animate([{ translate: '-50% -50%' }, { translate: '-56% -50%' }, { translate: '-44% -50%' }, { translate: '-50% -50%' }], {
         duration: 350,
       });
       void say(nameIt(lang, slot.animal), lang);
-      s.timeout(ask, 1800);
+      s.timeout(() => ask(true), 1700);
       return;
     }
 
-    if (findMode && i === target) recordFind(lang, slot.animal.emoji, true);
+    if (target >= 0 && firstTry) {
+      recordFind(lang, slot.animal.emoji, true);
+      report('tap', lang, true);
+    } else if (target < 0 && hasVoice && level() === 0) {
+      // Juego libre: una sesión completa basta para pasar a que Bip pida animales.
+      report('tap', lang, true, GOAL);
+    }
     slot.busy = true;
+    slot.node.classList.remove('glow');
     target = -1;
     askId++;
     sfx.boing();
-    burst(layer, SLOT_X[i], SLOT_Y, 14, 230);
+    burst(layer, slotX[i], SLOT_Y, 14, 230);
     slot.node.animate([{ scale: 1 }, { scale: 1.3, rotate: '-8deg' }, { scale: 1.3, rotate: '8deg' }, { scale: 1 }], { duration: 600 });
     void say(nameIt(lang, slot.animal), lang);
     s.timeout(() => board(i, slot), 1100);
@@ -114,7 +167,7 @@ export const tapGame: GameFactory = ({ root, lang, intro, done, progress }) => {
 
   function board(i: number, slot: Slot) {
     const seat = count;
-    const dx = seatX(seat) - SLOT_X[i];
+    const dx = seatX(seat) - slotX[i];
     const dy = SEAT_Y - SLOT_Y;
     const anim = slot.node.animate(
       [
@@ -141,7 +194,7 @@ export const tapGame: GameFactory = ({ root, lang, intro, done, progress }) => {
       }
       s.timeout(() => {
         fill(i);
-        if (findMode) s.timeout(ask, 900);
+        s.timeout(ask, 600);
       }, 500);
     };
   }
@@ -153,16 +206,15 @@ export const tapGame: GameFactory = ({ root, lang, intro, done, progress }) => {
     sfx.tick();
   });
 
-  // En modo libre, si pasa un rato sin tocar nada, un animal llama la atención.
+  // En juego libre, si pasa un rato sin tocar nada, un animal llama la atención.
   s.interval(() => {
-    if (findMode || finished || performance.now() - lastTap < 8000) return;
+    if (target >= 0 || finished || performance.now() - lastTap < 8000) return;
     const free = slots.filter((sl): sl is Slot => !!sl && !sl.busy);
     if (free.length) wiggle(pick(free).node);
   }, 4000);
 
-  SLOT_X.forEach((_, i) => s.timeout(() => fill(i), 300 + i * 300));
-  // La primera pregunta espera a que termine la narración (o a que el adulto lea el texto).
-  if (findMode) void Promise.all([intro, new Promise((r) => s.timeout(() => r(null), 5000))]).then(() => s.alive && ask());
+  slotX.forEach((_, i) => s.timeout(() => fill(i), 300 + i * 300));
+  s.timeout(ask, 300 + slotX.length * 300 + 900);
 
   return { stop: () => s.dispose() };
 };

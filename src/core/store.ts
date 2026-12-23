@@ -24,6 +24,15 @@ export interface Stats {
   find: Record<Lang, Record<string, [number, number]>>;
   /** Fecha (ISO) de la última partida. */
   lastPlayed: string | null;
+  /** Nivel alcanzado en cada habilidad (ver core/levels.ts). */
+  skills: Record<string, Skill>;
+}
+
+export interface Skill {
+  level: number;
+  /** Aciertos seguidos a la primera y fallos seguidos en el nivel actual. */
+  streak: number;
+  misses: number;
 }
 
 interface Save {
@@ -34,21 +43,19 @@ interface Save {
 
 const KEY = 'bip.save';
 
-/** Toques acumulados en "Tocar" a partir de los cuales Bip empieza a pedir un animal concreto. */
-export const FIND_AFTER = 12;
-
 function defaults(): Save {
   return {
     v: 1,
     settings: { lang: 'es', narrator: 'parent', fullscreen: true },
     stats: {
       stories: 0,
-      chapters: { keys: 0, drive: 0, tap: 0, jump: 0 },
+      chapters: { keys: 0, drive: 0, tap: 0, count: 0, jump: 0 },
       taps: 0,
       jumps: 0,
       splashes: 0,
       find: { es: {}, ca: {}, en: {} },
       lastPlayed: null,
+      skills: {},
     },
   };
 }
@@ -63,7 +70,13 @@ function load(): Save {
       Object.assign(d.stats, s.stats, {
         chapters: { ...d.stats.chapters, ...s.stats?.chapters },
         find: { ...d.stats.find, ...s.stats?.find },
+        skills: { ...s.stats?.skills },
       });
+      // Partidas anteriores a los niveles: se conserva lo que ya había demostrado.
+      if (!s.stats?.skills) {
+        if (d.stats.taps >= 12) d.stats.skills['tap.es'] = { level: 1, streak: 0, misses: 0 };
+        if (d.stats.jumps >= 12) d.stats.skills.jump = { level: 1, streak: 0, misses: 0 };
+      }
     } else {
       // Datos de la primera versión, que guardaba dos claves sueltas.
       Object.assign(d.settings, JSON.parse(localStorage.getItem('bip.settings') ?? '{}'));

@@ -1,15 +1,29 @@
-// Teclado mágico: cualquier tecla hace algo bonito. Las letras traen un dibujo
-// que empieza por ellas y los números traen esa cantidad de coches, contados en voz alta.
+// Teclado mágico. Las letras traen un dibujo que empieza por ellas y los números
+// traen esa cantidad de coches, contados en voz alta.
+// Nivel 0: cualquier tecla vale, para descubrir que el teclado hace cosas.
+// Niveles 1-4: Bip pide una tecla concreta: vocales; las diez primeras letras;
+// todo el abecedario; letras y números. El dibujo del teclado que indica dónde
+// está la tecla aparece cada vez más tarde.
 
-import { letterName, letterWord } from '../content';
+import { FIRST_LETTERS, letterName, letterWord, pressIt } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, el, fadeOut, pick, popIn, rand, Scope, stagePoint } from '../core/fx';
+import { levelOf, report } from '../core/levels';
 import { say } from '../core/voice';
 import type { GameFactory } from '../types';
 
-const GOAL = 12;
+const FREE_GOAL = 10;
+const ASK_GOAL = 5;
 const LETTER_COLORS = ['#E8590C', '#1971C2', '#2F9E44', '#C2255C', '#7048E8', '#D9480F'];
+const VOWELS = ['A', 'E', 'I', 'O', 'U'];
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const DIGITS = '0123456789'.split('');
+const POOLS = [[], VOWELS, FIRST_LETTERS, ALPHABET, [...ALPHABET, ...DIGITS]];
+/** Milisegundos hasta que aparece el dibujo del teclado en cada nivel (antes si falla). */
+const MAP_DELAY = [0, 0, 0, 5000, 9000];
+/** Filas del teclado español, para el dibujo que señala la tecla. */
+const ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
 
 export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
   const s = new Scope();
@@ -19,13 +33,25 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
   bip.classList.add('asleep');
   const zzz = el('div', 'zzz emoji', root, '💤');
   const layer = el('div', 'layer', root);
+  const prompt = el('div', 'kprompt', root);
+  const kmap = el('div', 'kmap', root);
+  ROWS.forEach((keys, r) => {
+    const row = el('div', 'row', kmap);
+    row.style.marginLeft = `${[0, 22, 33, 55][r]}px`;
+    for (const k of keys) el('i', '', row, k).dataset.k = k;
+  });
 
+  const level = () => levelOf('keys', lang);
+  const goal = level() === 0 ? FREE_GOAL : ASK_GOAL;
   let count = 0;
   let finished = false;
   let seq = 0; // cambia con cada tecla: cancela la cuenta en curso
   let voiceTimer = 0;
   let shown: HTMLElement | null = null;
-  progress(0, GOAL);
+  let target: string | null = null;
+  let firstTry = true;
+  let askId = 0;
+  progress(0, goal);
 
   // Solo se ve lo último que ha pulsado, grande y en el centro.
   function show(node: HTMLElement) {
@@ -52,7 +78,8 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     s.timeout(() => fadeOut(group), 4500);
   }
 
-  async function showNumber(n: number) {
+  // Primero se dice cuántos son y luego, si `counted`, se cuentan uno a uno.
+  async function showNumber(n: number, counted: boolean) {
     const my = seq;
     clearTimeout(voiceTimer);
     const group = el('div', 'num-group', layer);
@@ -62,47 +89,109 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     popIn(numeral);
     sfx.chime(n);
     show(group);
-    if (n === 0) {
-      await say('0', lang);
-    } else {
-      for (let i = 1; i <= n; i++) {
-        if (my !== seq || !s.alive) break;
-        popIn(el('span', '', row, '🚗'), 250);
-        sfx.pop();
-        await say(String(i), lang);
-      }
+    await say(String(n), lang);
+    for (let i = 1; counted && i <= n; i++) {
+      if (my !== seq || !s.alive) break;
+      popIn(el('span', '', row, '🚗'), 250);
+      sfx.pop();
+      await say(String(i), lang);
     }
     s.timeout(() => fadeOut(group), my === seq ? 2500 : 300);
   }
 
+  const showKey = (ch: string, counted = true) => (/\d/.test(ch) ? void showNumber(Number(ch), counted) : showLetter(ch));
+
   function firework(x = rand(250, 1350), y = rand(280, 520)) {
-    burst(layer, x, y, 22, 260);
+    burst(layer, x, y, 14, 220);
     sfx.boom();
   }
 
   function step() {
     count++;
-    progress(count, GOAL);
-    zzz.style.opacity = String(1 - count / GOAL);
+    progress(count, goal);
+    zzz.style.opacity = String(1 - count / goal);
     bip.animate([{ translate: '-50% -50%' }, { translate: '-50% calc(-50% - 26px)' }, { translate: '-50% -50%' }], {
       duration: 240,
     });
-    if (count < GOAL) return;
+    if (count < goal) return;
     finished = true;
+    clearTarget();
     zzz.remove();
     bip.classList.remove('asleep');
     s.timeout(() => sfx.honk(), 500);
     s.timeout(done, 2000);
   }
 
+  function showMap() {
+    kmap.classList.add('show');
+    kmap.querySelectorAll<HTMLElement>('i').forEach((k) => k.classList.toggle('hot', k.dataset.k === target));
+  }
+
+  function clearTarget() {
+    askId++;
+    target = null;
+    prompt.classList.remove('show');
+    kmap.classList.remove('show');
+  }
+
+  function ask() {
+    const lv = level();
+    if (finished || lv === 0) return;
+    const my = ++askId;
+    const previous = prompt.textContent;
+    let t = pick(POOLS[lv]);
+    while (t === previous) t = pick(POOLS[lv]);
+    target = t;
+    firstTry = true;
+    prompt.textContent = t;
+    prompt.classList.add('show');
+    kmap.classList.remove('show');
+    void say(pressIt(lang, t), lang);
+    s.timeout(() => my === askId && showMap(), MAP_DELAY[lv]);
+    const repeat = () =>
+      s.timeout(() => {
+        if (my !== askId) return;
+        void say(pressIt(lang, t), lang);
+        repeat();
+      }, 10000);
+    repeat();
+  }
+
   s.on<KeyboardEvent>(window, 'keydown', (e) => {
-    if (e.repeat || finished) return;
+    if (e.repeat || finished || e.ctrlKey) return;
     seq++;
     const k = e.key;
-    if (/^\d$/.test(k)) void showNumber(Number(k));
-    else if (k.length === 1 && /\p{L}/u.test(k)) showLetter(k.toLocaleUpperCase('es'));
-    else firework();
-    step();
+    const ch = /^\d$/.test(k) ? k : k.length === 1 && /\p{L}/u.test(k) ? k.toLocaleUpperCase('es') : null;
+
+    if (level() === 0) {
+      // Juego libre: todo vale y todo despierta un poco a Bip.
+      if (ch) showKey(ch);
+      else firework();
+      report('keys', lang, true, FREE_GOAL);
+      step();
+      return;
+    }
+    if (!ch) return firework();
+    // Los coches solo se cuentan cuando el número pulsado es el que se pedía.
+    showKey(ch, ch === target);
+    if (!target) return;
+    if (ch === target) {
+      if (firstTry) report('keys', lang, true);
+      clearTarget();
+      step();
+      if (!finished) s.timeout(ask, /\d/.test(ch) ? 2000 + Number(ch) * 900 : 2600);
+      return;
+    }
+    // No era esa: la tecla pulsada se muestra igualmente, aparece el dibujo del teclado y se repite la petición.
+    if (firstTry) {
+      firstTry = false;
+      report('keys', lang, false);
+      if (level() === 0) return clearTarget();
+    }
+    showMap();
+    const my = askId;
+    const t = target;
+    s.timeout(() => my === askId && void say(pressIt(lang, t), lang), 1900);
   });
 
   // El ratón no despierta a Bip, pero tampoco se queda mudo.
@@ -110,6 +199,8 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     const p = stagePoint(e);
     firework(p.x, p.y);
   });
+
+  if (level() > 0) s.timeout(ask, 800);
 
   return { stop: () => s.dispose() };
 };

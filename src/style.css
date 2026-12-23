@@ -208,10 +208,10 @@ button {
 .play {
   position: absolute;
   left: 50%;
-  top: 190px;
+  top: 180px;
   translate: -50% 0;
-  width: 340px;
-  height: 296px;
+  width: 300px;
+  height: 262px;
   border-radius: 50%;
   border: 10px solid #d99a00;
   background: #fff;
@@ -221,15 +221,15 @@ button {
 
 .play-badge {
   position: absolute;
-  right: 26px;
-  bottom: 18px;
-  width: 96px;
-  height: 96px;
+  right: 18px;
+  bottom: 12px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   background: #2f9e44;
   color: #fff;
-  font-size: 50px;
-  line-height: 96px;
+  font-size: 44px;
+  line-height: 84px;
   padding-left: 8px;
 }
 
@@ -245,7 +245,7 @@ button {
 .panel {
   position: absolute;
   left: 50%;
-  top: 528px;
+  top: 468px;
   translate: -50% 0;
   width: 1280px;
   padding: 10px 26px;
@@ -687,4 +687,312 @@ button {
 .night .zzz {
   left: 960px;
   top: 520px;
+}
+
+/* -------------------------------------------------- Página de historia */
+
+.next {
+  position: absolute;
+  right: 70px;
+  bottom: 60px;
+  width: 190px;
+  height: 190px;
+  padding: 0 0 0 16px;
+  border-radius: 50%;
+  border: 10px solid #1f7a33;
+  background: #2f9e44;
+  color: #fff;
+  font-size: 100px;
+  line-height: 1;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.18);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  translate: -50% 0;
+  padding: 12px 30px;
+  background: rgba(20, 33, 61, 0.93);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Halo amarillo para señalar la respuesta. */
+@keyframes halo {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 210, 31, 0.95);
+  }
+  to {
+    box-shadow: 0 0 0 26px rgba(255, 210, 31, 0.45);
+  }
+}
+
+.bubble.glow,
+.critter.glow,
+.ccard.glow {
+  animation: halo 0.6s ease-in-out infinite alternate;
+}
+
+/* ------------------------------------------- Peticiones de Bip por juego */
+
+/* Teclas: la tecla pedida y el dibujo del teclado que indica dónde está. */
+.kprompt {
+  position: absolute;
+  left: 280px;
+  top: 430px;
+  translate: -50% -50%;
+  width: 250px;
+  height: 250px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 8px solid #9fb3c1;
+  font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', 'Segoe UI', sans-serif;
+  font-size: 170px;
+  font-weight: 900;
+  line-height: 1;
+  color: #2b2b2b;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.25s,
+    scale 0.25s;
+  pointer-events: none;
+}
+
+.kprompt.show {
+  opacity: 1;
+  scale: 1;
+}
+
+.kmap {
+  position: absolute;
+  left: 1325px;
+  top: 470px;
+  translate: -50% -50%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #3b4252;
+  border-radius: 16px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.kmap.show {
+  opacity: 1;
+}
+
+.kmap .row {
+  display: flex;
+  gap: 5px;
+}
+
+.kmap i {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: #6b7385;
+  border-radius: 7px;
+  color: #e5e9f0;
+  font-size: 22px;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.kmap i.hot {
+  background: #ffd21f;
+  color: #2b2b2b;
+  scale: 1.25;
+  animation: glow 0.5s ease-in-out infinite alternate;
+}
+
+/* Conduce: bocadillo con el número que busca Bip. */
+.bubble.wider {
+  font-size: 64px;
+}
+
+.dprompt {
+  position: absolute;
+  translate: -50% -50%;
+  min-width: 110px;
+  padding: 2px 26px 6px;
+  text-align: center;
+  background: #fff;
+  border: 6px solid #ffd21f;
+  border-radius: 999px;
+  font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', 'Segoe UI', sans-serif;
+  font-size: 66px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #1971c2;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.dprompt.show {
+  opacity: 1;
+}
+
+.dprompt.late.show {
+  transition-delay: 2.5s;
+}
+
+/* Toca: con cuatro animales, algo más pequeños. */
+.critter.small {
+  width: 290px;
+  height: 290px;
+  font-size: 180px;
+}
+
+/* --------------------------------------------------------------- Contar */
+
+.ccard {
+  position: absolute;
+  translate: -50% -50%;
+  width: 470px;
+  height: 470px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 8px solid #cfdde7;
+  border-radius: 40px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.12);
+  transition:
+    scale 0.15s,
+    opacity 0.3s;
+}
+
+.ccard:hover {
+  scale: 1.04;
+}
+
+.ccard.dim {
+  opacity: 0.45;
+}
+
+.ccard.glow {
+  border-color: #ffd21f;
+}
+
+.ccard.ask {
+  height: 400px;
+  pointer-events: none;
+}
+
+.ccard.num,
+.cask {
+  font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  color: #1971c2;
+}
+
+.ccard.num {
+  width: 310px;
+  height: 230px;
+  font-size: 140px;
+}
+
+.cask {
+  position: absolute;
+  left: 890px;
+  top: 270px;
+  translate: -50% -50%;
+  font-size: 200px;
+  -webkit-text-stroke: 14px #fff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.15));
+  pointer-events: none;
+}
+
+.dot,
+.hole {
+  display: block;
+  border-radius: 50%;
+}
+
+.dot {
+  background: #ffd21f;
+  border: 4px solid #d99a00;
+}
+
+.dot.lit {
+  background: #ff6b6b;
+  border-color: #c92a2a;
+}
+
+.hole {
+  border: 2px dashed #d5dde3;
+}
+
+.dice {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  grid-auto-rows: 100px;
+  gap: 22px;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: repeat(5, var(--c));
+  grid-auto-rows: var(--c);
+  gap: var(--g);
+  padding: var(--g);
+  border: 3px solid #cfdde7;
+  border-radius: 12px;
+}
+
+.frames {
+  --c: 68px;
+  --g: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.hundreds {
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+}
+
+.hundred {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 10px 14px;
+}
+
+.hundreds.h1 {
+  --c: 26px;
+  --g: 3px;
+}
+
+.hundreds.h2 {
+  --c: 14px;
+  --g: 2px;
+}
+
+.hundreds .dot {
+  border-width: 2px;
+}
+
+.hundreds .hole {
+  border-width: 1px;
+}
+
+.hundreds .frame {
+  border-width: 2px;
+  border-radius: 7px;
 }
