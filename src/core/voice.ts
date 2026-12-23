@@ -77,10 +77,12 @@ export function say(text: string, lang: Lang): Promise<void> {
     setTimeout(() => {
       if (my !== token) return resolve();
       const v = pickVoice(lang);
-      if (!v && voices.length === 0) return void setTimeout(resolve, 450);
+      // Sin una voz propia del idioma es mejor callar: la voz por defecto del
+      // sistema leería el texto con la pronunciación de otro idioma.
+      if (!v) return void setTimeout(resolve, 450);
       const u = new SpeechSynthesisUtterance(text);
-      if (v) u.voice = v;
-      u.lang = v?.lang ?? LOCALE[lang];
+      u.voice = v;
+      u.lang = v.lang;
       u.rate = 0.9;
       u.pitch = 1.05;
       let finished = false;

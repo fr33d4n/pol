@@ -6,6 +6,8 @@ export interface Settings {
   lang: Lang;
   /** Quién lee la historia: el adulto o la voz del juego. */
   narrator: 'parent' | 'voice';
+  /** Jugar a pantalla completa, sin bordes de ventana. */
+  fullscreen: boolean;
 }
 
 export interface Stats {
@@ -38,7 +40,7 @@ export const FIND_AFTER = 12;
 function defaults(): Save {
   return {
     v: 1,
-    settings: { lang: 'es', narrator: 'parent' },
+    settings: { lang: 'es', narrator: 'parent', fullscreen: true },
     stats: {
       stories: 0,
       chapters: { keys: 0, drive: 0, tap: 0, jump: 0 },

@@ -92,6 +92,7 @@ document.addEventListener('fullscreenchange', () => {
 
 async function enterKiosk() {
   unlockAudio();
+  if (!settings.fullscreen) return;
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
     // Con el teclado bloqueado, teclas como Esc, Alt+Tab o Windows llegan al juego.
@@ -126,7 +127,7 @@ function showStart() {
   el('p', 'subtitle', sc, 'y la fiesta de la granja');
 
   const play = el('button', 'play', sc);
-  makeBip(play, 300, 190, 175);
+  makeBip(play, 270, 170, 152);
   el('span', 'play-badge', play, '▶');
   play.onclick = () => void run(STORY, true);
 
@@ -137,9 +138,12 @@ function showStart() {
   const voiceInfo = el('p', 'info', null);
   const refreshVoice = () => {
     const name = voiceName(settings.lang);
+    const idioma = LANG_LABEL[settings.lang].toLowerCase();
     voiceInfo.textContent = name
       ? `Voz: ${name}`
-      : 'No hay ninguna voz instalada para este idioma: el juego funcionará sin voz. En Edge, con conexión a internet, hay voces naturales en los tres idiomas.';
+      : /Edg\//.test(navigator.userAgent)
+        ? `No hay voz en ${idioma} y el juego no hablará. Las voces naturales de Edge necesitan internet; si lo hay, espera unos segundos a que carguen.`
+        : `Este navegador no tiene voz en ${idioma} y el juego no hablará. Ábrelo en Microsoft Edge con internet: trae voces naturales en castellano, catalán e inglés.`;
     voiceInfo.classList.toggle('warn', !name);
   };
   (Object.keys(LANG_LABEL) as Lang[]).forEach((l) => {
@@ -152,6 +156,23 @@ function showStart() {
       refreshProgress();
     };
   });
+
+  const screenRow = el('div', 'row screen-row', panel);
+  el('span', 'label', screenRow, 'Pantalla');
+  const screens = [
+    [true, '⛶ Completa'],
+    [false, '🗔 Ventana'],
+  ] as const;
+  for (const [full, label] of screens) {
+    const b = el('button', `btn${full === settings.fullscreen ? ' sel' : ''}`, screenRow, label);
+    b.onclick = () => {
+      settings.fullscreen = full;
+      save();
+      screenRow.querySelectorAll('.btn').forEach((x) => x.classList.toggle('sel', x === b));
+      if (full) void enterKiosk();
+      else if (document.fullscreenElement) void document.exitFullscreen();
+    };
+  }
 
   const narRow = el('div', 'row', panel);
   el('span', 'label', narRow, 'La historia');
@@ -316,6 +337,17 @@ function sleep() {
 }
 
 showStart();
+
+// El navegador solo permite entrar en pantalla completa tras un gesto: se entra con el primer clic o tecla.
+function firstGesture(e: Event) {
+  // Si el primer clic es para elegir "Ventana", no tiene sentido entrar antes en pantalla completa.
+  if (e.target instanceof Element && e.target.closest('.screen-row')) return;
+  removeEventListener('pointerdown', firstGesture, true);
+  removeEventListener('keydown', firstGesture, true);
+  void enterKiosk();
+}
+addEventListener('pointerdown', firstGesture, true);
+addEventListener('keydown', firstGesture, true);
 
 // Instalada como aplicación: funciona sin conexión y se actualiza sola al publicar una versión nueva.
 if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {

@@ -189,8 +189,8 @@ button {
 }
 
 .title {
-  margin: 20px 0 0;
-  font-size: 130px;
+  margin: 12px 0 0;
+  font-size: 108px;
   line-height: 1;
   font-weight: 900;
   color: #ffd21f;
@@ -199,8 +199,8 @@ button {
 }
 
 .subtitle {
-  margin: 6px 0 0;
-  font-size: 34px;
+  margin: 2px 0 0;
+  font-size: 30px;
   font-weight: 600;
   color: #1c4b6b;
 }
@@ -208,10 +208,10 @@ button {
 .play {
   position: absolute;
   left: 50%;
-  top: 215px;
+  top: 190px;
   translate: -50% 0;
-  width: 380px;
-  height: 330px;
+  width: 340px;
+  height: 296px;
   border-radius: 50%;
   border: 10px solid #d99a00;
   background: #fff;
@@ -245,10 +245,10 @@ button {
 .panel {
   position: absolute;
   left: 50%;
-  top: 572px;
+  top: 528px;
   translate: -50% 0;
   width: 1280px;
-  padding: 14px 26px;
+  padding: 10px 26px;
   background: rgba(255, 255, 255, 0.93);
   border-radius: 26px;
   text-align: left;
@@ -258,7 +258,7 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 8px 0;
+  margin: 6px 0;
 }
 
 .panel .label {
