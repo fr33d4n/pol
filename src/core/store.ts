@@ -8,6 +8,9 @@ export interface Settings {
   narrator: 'parent' | 'voice';
   /** Jugar a pantalla completa, sin bordes de ventana. */
   fullscreen: boolean;
+  /** Forma y color del protagonista (ver core/bip.ts). */
+  avatar: string;
+  colour: string;
 }
 
 export interface Stats {
@@ -61,7 +64,7 @@ const KEY = 'bip.save';
 function defaults(): Save {
   return {
     v: 1,
-    settings: { lang: 'es', narrator: 'parent', fullscreen: true },
+    settings: { lang: 'es', narrator: 'parent', fullscreen: true, avatar: 'car', colour: 'yellow' },
     stats: {
       stories: 0,
       chapters: { keys: 0, drive: 0, path: 0, tap: 0, give: 0, count: 0, pattern: 0, syll: 0, jump: 0 },

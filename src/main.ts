@@ -15,7 +15,7 @@ import {
   TAP_FIND_TEXT,
 } from './content';
 import { sfx, unlockAudio } from './core/audio';
-import { makeBip } from './core/bip';
+import { AVATARS, BIP_COLOURS, makeBip, paintBip } from './core/bip';
 import { burst, el, H, rand, Scope, shuffle, stagePoint, W, wait } from './core/fx';
 import { levelOf, nudge, SKILLS } from './core/levels';
 import { available, planStory, type Planned } from './core/plan';
@@ -172,8 +172,42 @@ function showStart() {
   el('p', 'subtitle', sc, 'y la fiesta de la granja');
 
   const play = el('button', 'play', sc);
-  makeBip(play, 236, 150, 134);
+  let hero = makeBip(play, 236, 150, 134);
   el('span', 'play-badge', play, '▶');
+
+  // Protagonista: el niño elige forma (a la izquierda del botón) y color (a la derecha) con el ratón.
+  const avatarGrid = el('div', 'pick avatars', sc);
+  const colourGrid = el('div', 'pick colours', sc);
+  const thumbs: HTMLElement[] = [];
+  for (const a of AVATARS) {
+    const b = el('button', `pbtn${a.id === settings.avatar ? ' sel' : ''}`, avatarGrid);
+    b.title = a.name;
+    thumbs.push(makeBip(b, 74, 46, 37, a.id));
+    b.onclick = () => {
+      settings.avatar = a.id;
+      save();
+      avatarGrid.querySelectorAll('.pbtn').forEach((x) => x.classList.toggle('sel', x === b));
+      hero.remove();
+      hero = makeBip(play, 236, 150, 134);
+      play.prepend(hero);
+      hero.animate([{ scale: '0.6' }, { scale: '1.12' }, { scale: '1' }], { duration: 350, easing: 'ease-out' });
+      sfx.pop();
+    };
+  }
+  for (const k of BIP_COLOURS) {
+    const b = el('button', `cbtn${k.id === settings.colour ? ' sel' : ''}`, colourGrid);
+    b.title = k.name;
+    b.style.background = k.c[0];
+    b.style.borderColor = k.c[1];
+    b.onclick = () => {
+      settings.colour = k.id;
+      save();
+      colourGrid.querySelectorAll('.cbtn').forEach((x) => x.classList.toggle('sel', x === b));
+      for (const t of [hero, ...thumbs]) paintBip(t, k.id);
+      hero.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 300, easing: 'ease-out' });
+      sfx.pop();
+    };
+  }
   let plan: Planned[] = [];
   play.onclick = () => void run(plan.map((p) => p.ch), true);
 

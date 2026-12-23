@@ -1,6 +1,8 @@
 # Bip
 
-Juego educativo de ordenador para niños pequeños. Bip, el coche amarillo, vive una historia corta que un adulto lee en voz alta mientras el niño hace cada acción con el teclado o el ratón.
+Juego educativo de ordenador para niños pequeños. Bip, el protagonista, vive una historia corta que un adulto lee en voz alta mientras el niño hace cada acción con el teclado o el ratón.
+
+En la portada el niño elige con el ratón cómo es Bip: diez personajes (coche, monster truck, tractor, excavadora, locomotora, cohete, dinosaurio, perro, robot y dragón) y ocho colores. Todos están disponibles desde el principio y la elección se guarda. Los dibujos están en `src/core/bip.ts`.
 
 ## Jugar
 
