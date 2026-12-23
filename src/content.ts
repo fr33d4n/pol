@@ -119,7 +119,8 @@ export const FIRST_LETTERS = ['A', 'E', 'I', 'O', 'U', 'M', 'P', 'L', 'S', 'T'];
 
 // ----------------------------------------------------------------- Historia
 
-export const STORY: ChapterId[] = ['keys', 'drive', 'tap', 'count', 'jump'];
+/** Todos los capítulos, en el orden en que aparecen en la historia. Cada sesión juega solo unos cuantos (ver core/plan.ts). */
+export const STORY: ChapterId[] = ['keys', 'drive', 'path', 'tap', 'give', 'count', 'pattern', 'syll', 'jump'];
 
 type Texts = Record<Lang, string>;
 
@@ -143,6 +144,26 @@ export const CHAPTER_TEXT: Record<ChapterId, Texts> = {
     es: 'Para la fiesta hacen falta globos. Escucha cuántos pide Bip y toca el grupo que tiene justo esos.',
     ca: 'Per a la festa calen globus. Escolta quants en demana en Bip i toca el grup que en té justament aquests.',
     en: 'The party needs balloons. Listen to how many Bip asks for and click the group that has exactly that many.',
+  },
+  path: {
+    es: 'El camino a la granja es de casillas con números. Mira cuántos puntos tiene el dado y toca las casillas siguientes, una a una, para que Bip avance.',
+    ca: "El camí cap a la granja és fet de caselles amb números. Mira quants punts té el dau i toca les caselles següents, d'una en una, perquè en Bip avanci.",
+    en: 'The road to the farm is made of numbered squares. Look at how many dots the dice shows and click the next squares, one by one, to move Bip forward.',
+  },
+  give: {
+    es: 'En la fiesta habrá merienda y Bip lleva las manzanas. Escucha cuántas pide y tócalas una a una para cargarlas en el remolque.',
+    ca: "A la festa hi haurà berenar i en Bip porta les pomes. Escolta quantes en demana i toca-les d'una en una per carregar-les al remolc.",
+    en: 'There will be a picnic at the party and Bip is bringing the apples. Listen to how many he asks for and click them one by one to load them into the trailer.',
+  },
+  pattern: {
+    es: 'Hay que colgar la guirnalda de la fiesta. Mira cómo se repiten los colores y toca el que va en el hueco.',
+    ca: 'Cal penjar la garlanda de la festa. Mira com es repeteixen els colors i toca el que va al forat.',
+    en: 'It is time to hang the party garland. Look at how the colours repeat and click the one that goes in the gap.',
+  },
+  syll: {
+    es: 'Los amigos de Bip han traído regalos. Escucha por qué sonido empieza el que busca Bip y toca su dibujo.',
+    ca: "Els amics d'en Bip han portat regals. Escolta per quin so comença el que busca en Bip i toca'n el dibuix.",
+    en: "Bip's friends have brought presents. Listen to the sound the one Bip wants starts with and click its picture.",
   },
   jump: {
     es: '¡Todos a bordo! Pero ha llovido y la carretera está llena de charcos. Pulsa la barra grande para que Bip salte.',
@@ -170,6 +191,27 @@ export const TAP_FIND_TEXT: Texts = {
   en: 'Bip is at the farm. The animals want to go to the party. Listen to who Bip is calling and click that animal so it hops into the trailer.',
 };
 
+/** "Camino" cuando los números de las casillas ya no se ven. */
+export const PATH_HIDDEN_TEXT: Texts = {
+  es: 'El camino a la granja es de casillas, pero se han borrado los números. Mira dónde está Bip y toca el número que viene después.',
+  ca: "El camí cap a la granja és fet de caselles, però s'han esborrat els números. Mira on és en Bip i toca el número que ve després.",
+  en: 'The road to the farm is made of squares, but the numbers have rubbed off. Look where Bip is and click the number that comes next.',
+};
+
+/** "Cargar" cuando ya tiene que avisar él de que ha terminado. */
+export const GIVE_BUTTON_TEXT: Texts = {
+  es: 'En la fiesta habrá merienda y Bip lleva las manzanas. Escucha cuántas pide, tócalas una a una para cargarlas y, cuando estén justas, toca el botón verde.',
+  ca: "A la festa hi haurà berenar i en Bip porta les pomes. Escolta quantes en demana, toca-les d'una en una per carregar-les i, quan hi siguin justes, toca el botó verd.",
+  en: 'There will be a picnic at the party and Bip is bringing the apples. Listen to how many he asks for, click them one by one to load them and, when there are just enough, click the green button.',
+};
+
+/** "Sílabas" cuando ya no se dice el sonido y hay que leerlo. */
+export const SYLL_READ_TEXT: Texts = {
+  es: 'Los amigos de Bip han traído regalos. Lee lo que pone en el cartel y toca el dibujo del regalo que busca Bip.',
+  ca: "Els amics d'en Bip han portat regals. Llegeix el que hi diu al cartell i toca el dibuix del regal que busca en Bip.",
+  en: "Bip's friends have brought presents. Read what the sign says and click the picture of the present Bip wants.",
+};
+
 export const PARTY_TEXT: Texts = {
   es: '¡Han llegado a la fiesta! Todos bailan y hay fuegos artificiales. ¡Toca lo que quieras para lanzar más!',
   ca: 'Han arribat a la festa! Tothom balla i hi ha focs artificials. Toca el que vulguis per llançar-ne més!',
@@ -190,6 +232,10 @@ export const DONE_TEXT: Record<ChapterId, Texts> = {
   drive: { es: '¡Los has atrapado todos!', ca: 'Els has atrapat tots!', en: 'You caught them all!' },
   tap: { es: '¡Todos han subido al remolque!', ca: 'Tots han pujat al remolc!', en: 'Everyone is in the trailer!' },
   count: { es: '¡Ya tenemos los globos!', ca: 'Ja tenim els globus!', en: 'We have the balloons!' },
+  path: { es: '¡Bip ha llegado al final del camino!', ca: 'En Bip ha arribat al final del camí!', en: 'Bip reached the end of the road!' },
+  give: { es: '¡Ya están cargadas las manzanas!', ca: 'Les pomes ja estan carregades!', en: 'The apples are loaded!' },
+  pattern: { es: '¡Has terminado la guirnalda!', ca: 'Has acabat la garlanda!', en: 'You finished the garland!' },
+  syll: { es: '¡Has encontrado todos los regalos!', ca: 'Has trobat tots els regals!', en: 'You found all the presents!' },
   jump: { es: '¡Has saltado los charcos!', ca: 'Has saltat els bassals!', en: 'You jumped over the puddles!' },
 };
 
@@ -232,3 +278,94 @@ export function yes(lang: Lang, n: number): string {
 export const JUMP_WORD: Texts = { es: '¡Salta!', ca: 'Salta!', en: 'Jump!' };
 
 export const BYE: Texts = { es: '¡Hasta mañana!', ca: 'Fins demà!', en: 'See you tomorrow!' };
+
+// ------------------------------------------------------------------ Camino
+
+/** "Avanza dos casillas." (el dado solo saca uno o dos) */
+export function moveIt(lang: Lang, k: number): string {
+  if (lang === 'es') return k === 1 ? 'Avanza una casilla.' : 'Avanza dos casillas.';
+  if (lang === 'ca') return k === 1 ? 'Avança una casella.' : 'Avança dues caselles.';
+  return k === 1 ? 'Move one square.' : 'Move two squares.';
+}
+
+export const WHAT_NEXT: Texts = { es: '¿Qué número viene ahora?', ca: 'Quin número ve ara?', en: 'Which number comes next?' };
+
+// ------------------------------------------------------------------ Cargar
+
+/** "Pon 3 manzanas en el remolque." */
+export function putIt(lang: Lang, n: number): string {
+  if (lang === 'es') return n === 1 ? 'Pon una manzana en el remolque.' : `Pon ${n} manzanas en el remolque.`;
+  if (lang === 'ca') return n === 1 ? 'Posa una poma al remolc.' : `Posa ${n === 2 ? 'dues' : n} pomes al remolc.`;
+  return n === 1 ? 'Put one apple in the trailer.' : `Put ${n} apples in the trailer.`;
+}
+
+/** "Hay 2. Bip quiere 3." */
+export function thereAre(lang: Lang, have: number, want: number): string {
+  const f = (k: number) => (k === 1 ? (lang === 'en' ? 'one' : 'una') : k === 2 && lang === 'ca' ? 'dues' : String(k));
+  if (lang === 'es') return `${have === 0 ? 'No hay ninguna' : `Hay ${f(have)}`}. Bip quiere ${f(want)}.`;
+  if (lang === 'ca') return `${have === 0 ? "No n'hi ha cap" : `N'hi ha ${f(have)}`}. En Bip en vol ${f(want)}.`;
+  return `${have === 0 ? 'There are none' : have === 1 ? 'There is one' : `There are ${have}`}. Bip wants ${f(want)}.`;
+}
+
+// --------------------------------------------------------------- Guirnalda
+
+export interface Colour {
+  emoji: string;
+  es: string;
+  ca: string;
+  en: string;
+}
+
+export const COLOURS: Colour[] = [
+  { emoji: '🟡', es: 'amarillo', ca: 'groc', en: 'yellow' },
+  { emoji: '🔴', es: 'rojo', ca: 'vermell', en: 'red' },
+  { emoji: '🔵', es: 'azul', ca: 'blau', en: 'blue' },
+  { emoji: '🟢', es: 'verde', ca: 'verd', en: 'green' },
+  { emoji: '🟣', es: 'morado', ca: 'lila', en: 'purple' },
+];
+
+export const WHICH_COLOUR: Texts = { es: '¿Qué color va en el hueco?', ca: 'Quin color va al forat?', en: 'Which colour goes in the gap?' };
+
+/** "¡Sí, rojo!" */
+export function yesWord(lang: Lang, word: string): string {
+  return lang === 'es' ? `¡Sí, ${word}!` : lang === 'ca' ? `Sí, ${word}!` : `Yes, ${word}!`;
+}
+
+// ----------------------------------------------------------------- Sílabas
+// Solo en castellano, que es la lengua en la que aprende a leer.
+
+/** Palabra con dibujo, partida en sílabas. La primera sílaba es siempre una vocal o consonante + vocal. */
+export interface SyllWord {
+  emoji: string;
+  syl: string[];
+}
+
+const w = (emoji: string, ...syl: string[]): SyllWord => ({ emoji, syl });
+
+export const SYLL_WORDS: SyllWord[] = [
+  // Empiezan por vocal.
+  w('✈️', 'a', 'vión'), w('🐝', 'a', 'be', 'ja'), w('💍', 'a', 'ni', 'llo'), w('🌳', 'ár', 'bol'),
+  w('🐘', 'e', 'le', 'fan', 'te'), w('⭐', 'es', 'tre', 'lla'), w('🦔', 'e', 'ri', 'zo'),
+  w('🧲', 'i', 'mán'), w('🏝️', 'is', 'la'), w('🦎', 'i', 'gua', 'na'),
+  w('🐻', 'o', 'so'), w('👁️', 'o', 'jo'), w('🌊', 'o', 'la'),
+  w('🍇', 'u', 'vas'), w('💅', 'u', 'ña'), w('🦄', 'u', 'ni', 'cor', 'nio'),
+  // M, P.
+  w('✋', 'ma', 'no'), w('🦋', 'ma', 'ri', 'po', 'sa'), w('🍈', 'me', 'lón'), w('🏍️', 'mo', 'to'), w('🐵', 'mo', 'no'), w('🪆', 'mu', 'ñe', 'ca'),
+  w('🦆', 'pa', 'to'), w('🤡', 'pa', 'ya', 'so'), w('⚽', 'pe', 'lo', 'ta'), w('🍐', 'pe', 'ra'), w('🍍', 'pi', 'ña'), w('🐥', 'po', 'llo'),
+  // L, S, T.
+  w('🌙', 'lu', 'na'), w('🦜', 'lo', 'ro'), w('🐺', 'lo', 'bo'), w('🍋', 'li', 'món'), w('🥛', 'le', 'che'), w('✏️', 'lá', 'piz'),
+  w('🍲', 'so', 'pa'), w('🍄', 'se', 'ta'), w('🪑', 'si', 'lla'), w('🧂', 'sa', 'le', 'ro'),
+  w('☕', 'ta', 'za'), w('📞', 'te', 'lé', 'fo', 'no'), w('🐯', 'ti', 'gre'), w('🍅', 'to', 'ma', 'te'), w('🐂', 'to', 'ro'), w('🌷', 'tu', 'li', 'pán'),
+  // El resto de consonantes sencillas.
+  w('🏠', 'ca', 'sa'), w('🛏️', 'ca', 'ma'), w('🐌', 'ca', 'ra', 'col'), w('🚗', 'co', 'che'), w('👑', 'co', 'ro', 'na'), w('🚀', 'co', 'he', 'te'),
+  w('🐱', 'ga', 'to'), w('👓', 'ga', 'fas'), w('💧', 'go', 'ta'), w('🪱', 'gu', 'sa', 'no'),
+  w('👢', 'bo', 'ta'), w('👄', 'bo', 'ca'), w('🐋', 'ba', 'lle', 'na'), w('🚲', 'bi', 'ci'), w('🦉', 'bú', 'ho'),
+  w('🐮', 'va', 'ca'), w('🕯️', 've', 'la'), w('🎲', 'da', 'do'), w('☝️', 'de', 'do'), w('🦕', 'di', 'no', 'sau', 'rio'), w('🚿', 'du', 'cha'),
+  w('👃', 'na', 'riz'), w('☁️', 'nu', 'be'), w('🎡', 'no', 'ria'), w('🐸', 'ra', 'na'), w('🐭', 'ra', 'tón'), w('🌹', 'ro', 'sa'), w('🤖', 'ro', 'bot'),
+  w('🦭', 'fo', 'ca'), w('👟', 'za', 'pa', 'to'), w('🦒', 'ji', 'ra', 'fa'), w('🚕', 'ta', 'xi'),
+];
+
+/** "¿Cuál empieza por ma?" */
+export const startsWith = (key: string) => `¿Cuál empieza por ${key}?`;
+export const STARTS_LIKE_THIS = '¿Cuál empieza así?';
+export const WHAT_DOES_IT_SAY = '¿Qué pone aquí?';

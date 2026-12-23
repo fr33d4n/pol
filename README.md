@@ -23,15 +23,19 @@ Controles del adulto durante la partida:
 
 ## La historia
 
-Cada capítulo tiene dos partes: una página de historia, que se lee con calma (sin nada que tocar salvo el botón ▶ o la tecla Intro), y después el juego.
+Hay nueve juegos, pero cada historia usa solo cinco, para que la sesión sea corta. Los elige el propio juego (ver «Qué juegos tocan hoy»). Cada capítulo tiene dos partes: una página de historia, que se lee con calma (sin nada que tocar salvo el botón ▶ o la tecla Intro), y después el juego. Al final hay una fiesta con fuegos artificiales y Bip se va a dormir: ahí termina la sesión.
 
-1. **Teclas** – Bip duerme en el garaje y las teclas lo despiertan. Las letras muestran un dibujo que empieza por ellas y los números traen esa cantidad de coches, contados en voz alta.
-2. **Conducir** – Bip sigue al ratón (sin clic) y atrapa burbujas.
-3. **Tocar** – Clic en los animales para que suban al remolque; la voz dice su nombre.
-4. **Contar** – Bip pide una cantidad de globos y hay que tocar el grupo que la tiene.
-5. **Saltar** – La barra espaciadora hace saltar a Bip sobre los charcos.
-
-Después hay una fiesta con fuegos artificiales y Bip se va a dormir: ahí termina la sesión.
+| Juego | Qué trabaja | Qué hace el niño |
+|---|---|---|
+| ⌨️ Teclas | Encontrar letras y números en el teclado | Despierta a Bip pulsando teclas; después, la tecla que Bip pide. |
+| 🖱️ Conducir | Dirigir el ratón; reconocer números escritos | Bip sigue al ratón (sin clic) y atrapa burbujas; después, el número que se pide. |
+| 🛣️ Camino | Orden de los números y cuál viene después | Avanza por un tablero recto de casillas numeradas según un dado de 1 o 2; después, con los números borrados, elige cuál viene ahora. |
+| 👆 Tocar | Vocabulario oral (por idioma) y clic | Clic en los animales; después, en el que Bip pide. |
+| 🍎 Cargar | Preparar una cantidad exacta y saber parar | Carga manzanas una a una hasta la cantidad pedida y avisa con el botón verde. |
+| 🎈 Contar | Relacionar número y cantidad | Toca el grupo de globos que tiene la cantidad pedida. |
+| 🎏 Guirnalda | Descubrir la regla de una serie (lógica) | Elige el color que falta en una serie que se repite. |
+| 🎁 Sílabas | Oír cómo empieza una palabra; leer sílabas y palabras | Toca el dibujo que empieza por la vocal o sílaba pedida; más adelante, lee la sílaba o la palabra. Solo en castellano. |
+| ⬆️ Saltar | Pulsar una tecla en el momento justo | La barra espaciadora hace saltar a Bip sobre los charcos. |
 
 ## Niveles que se ajustan solos
 
@@ -39,19 +43,44 @@ Cada juego tiene su propia escalera de niveles y todos empiezan en el más fáci
 
 | Juego | Escalera |
 |---|---|
-| Teclas | Cualquier tecla → Bip pide vocales → las diez primeras letras → todo el abecedario → letras y números. Un dibujo del teclado señala la tecla; cada nivel tarda más en aparecer. |
-| Conducir | Atrapar cualquier burbuja → Bip pide un número concreto entre varios: hasta 5, 10, 20, 30, 50 y 100. |
-| Tocar (por idioma) | Tocar libremente → encontrar el animal que pide Bip entre 2 → entre 3 → se suman animales salvajes → entre 4. Cada sesión usa pocos animales, mezclando nuevos y ya sabidos. |
-| Contar | Cantidades hasta 4 con dos opciones muy distintas → hasta 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150 y 200, con tres opciones cada vez más parecidas. Desde 10, a veces es al revés: se ve el grupo y se elige el número. |
+| Teclas | Cualquier tecla → vocales → las diez primeras letras → todo el abecedario → letras y números. Un dibujo del teclado señala la tecla; cada nivel tarda más en aparecer. |
+| Conducir | Cualquier burbuja → un número concreto hasta 5, 10, 20, 30, 50 y 100. |
+| Camino | Casillas 1-10 con ayuda → 1-10 → 11-20 → hasta 30 → números borrados hasta 20 → hasta 50 → hasta 100. |
+| Tocar (por idioma) | Libre → el animal pedido entre 2 → entre 3 → con animales salvajes → entre 4. Cada sesión usa pocos animales, mezclando nuevos y ya sabidos. |
+| Cargar | Hasta 3 (el juego para solo) → hasta 4, 5, 6, 8, 10, 12, 15 y 20 avisando él con el botón. Desde 6 la voz deja de contar con él. |
+| Contar | Hasta 4 con dos opciones muy distintas → hasta 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150 y 200, con tres opciones cada vez más parecidas. Desde 10, a veces se ve el grupo y se elige el número. |
+| Guirnalda | AB → AAB y ABB → ABC → AABB y ABCC → hueco en medio de la serie. |
+| Sílabas | Vocal inicial → sílabas con M y P → con L, S y T → más consonantes y dibujos parecidos → leer la sílaba sin oírla → leer palabras de dos sílabas → palabras más largas. |
 | Saltar | Bip se para ante cada charco → frena mucho → frena poco → no frena → va más rápido. |
 
-La pantalla inicial muestra el nivel de cada juego. Si el nivel no encaja con el niño (por ejemplo, ya sabe contar más), `Ctrl + ↑` durante el juego lo sube sin esperar.
+Si el nivel no encaja con el niño (por ejemplo, ya sabe contar más), `Ctrl + ↑` durante el juego lo sube sin esperar.
 
-Las escaleras están en `src/core/levels.ts` (regla de subida y bajada) y al principio de cada archivo de `src/games/`.
+Dentro de cada juego, los contenidos concretos que más le cuestan (un número, una letra, una sílaba) vuelven a salir más a menudo hasta que los acierta.
+
+## Qué juegos tocan hoy
+
+La pantalla inicial muestra la «Historia de hoy»: los cinco juegos que el propio juego ha elegido. La regla (`src/core/plan.ts`):
+
+- Los juegos que el niño aún no ha probado entran de dos en dos.
+- Del resto, van primero los que **necesitan refuerzo** (menos del 70 % de aciertos a la primera últimamente, o ha bajado de nivel) y los que **llevan más días sin jugarse**.
+
+«Solo un juego» sigue sirviendo para practicar uno concreto.
+
+## Zona de padres
+
+Botón «👪 Zona de padres» de la pantalla inicial. Muestra, a partir de lo que el juego anota mientras el niño juega:
+
+- **Resumen**: días jugados, minutos de hoy y media por día.
+- **Puntos fuertes** y **para reforzar**, con los contenidos concretos que le salen bien y los que le cuestan.
+- **Juego a juego**: qué trabaja cada uno, nivel actual y qué significa, aciertos a la primera y tendencia de la semana.
+- **Qué propondrá el juego** en la próxima historia y por qué.
+- **Ideas para hacer sin pantalla** en las áreas que más lo necesitan.
+
+Un juego se considera punto fuerte con un 85 % o más de aciertos a la primera (o si ha subido de nivel esta semana) y «para reforzar» por debajo del 65 % (o si ha bajado). Con menos de seis preguntas no se valora.
 
 ## Progreso
 
-El juego guarda en el propio ordenador los ajustes y el progreso del niño: nivel de cada juego, historias y capítulos completados, y aciertos y fallos al buscar cada animal en cada idioma. La pantalla inicial muestra un resumen.
+El juego guarda en el propio ordenador los ajustes y el progreso del niño: nivel de cada juego, últimos aciertos y fallos por juego y por contenido, un diario por días (tiempo jugado y resultados) e historias completadas.
 
 Los datos viven en el navegador Edge de ese ordenador: no se comparten con otros equipos y se pierden si se borran los datos de navegación del sitio.
 
@@ -80,7 +109,10 @@ Dónde está cada cosa:
 
 - `src/content.ts` – vocabulario, letras y textos de la historia en los tres idiomas.
 - `src/games/` – un archivo por minijuego.
-- `src/core/levels.ts` – niveles que se ajustan solos.
+- `src/games/info.ts` – ficha de cada juego para el adulto (qué trabaja, qué significa cada nivel).
+- `src/core/levels.ts` – niveles que se ajustan solos y registro de cada intento.
+- `src/core/plan.ts` – qué juegos entran en cada historia.
+- `src/parents.ts` – informe de la zona de padres.
 - `src/main.ts` – pantalla inicial e hilo de la historia.
 - `src/core/voice.ts` – voz sintética (aquí se enchufarían grabaciones propias).
 - `src/core/audio.ts` – efectos de sonido sintetizados.

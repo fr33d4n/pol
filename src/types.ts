@@ -1,6 +1,6 @@
 export type Lang = 'es' | 'ca' | 'en';
 
-export type ChapterId = 'keys' | 'drive' | 'tap' | 'count' | 'jump';
+export type ChapterId = 'keys' | 'drive' | 'path' | 'tap' | 'give' | 'count' | 'pattern' | 'syll' | 'jump';
 
 export interface GameCtx {
   /** Escena vacía de 1600×900 donde el juego dibuja. */

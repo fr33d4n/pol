@@ -5,26 +5,46 @@ import {
   CHAPTER_TEXT,
   DONE_TEXT,
   DRIVE_ASK_TEXT,
+  GIVE_BUTTON_TEXT,
   KEYS_ASK_TEXT,
   PARTY_TEXT,
+  PATH_HIDDEN_TEXT,
   SLEEP_TEXT,
   STORY,
+  SYLL_READ_TEXT,
   TAP_FIND_TEXT,
 } from './content';
 import { sfx, unlockAudio } from './core/audio';
 import { makeBip } from './core/bip';
 import { burst, el, H, rand, Scope, shuffle, stagePoint, W, wait } from './core/fx';
 import { levelOf, nudge, SKILLS } from './core/levels';
-import { knownAnimals, recordChapter, recordStory, save, settings, stats } from './core/store';
+import { available, planStory, type Planned } from './core/plan';
+import { recordChapter, recordStory, recordTime, save, settings } from './core/store';
 import { onVoices, say, stopVoice, voiceName } from './core/voice';
-import { COUNT_MAX, countGame } from './games/count';
+import { countGame } from './games/count';
 import { driveGame } from './games/drive';
+import { giveGame } from './games/give';
+import { GAME_INFO, gameLabel } from './games/info';
 import { jumpGame } from './games/jump';
 import { keysGame } from './games/keys';
+import { pathGame } from './games/path';
+import { patternGame } from './games/pattern';
+import { syllGame } from './games/syll';
 import { tapGame } from './games/tap';
+import { showParents } from './parents';
 import type { ChapterId, Game, GameFactory, Lang } from './types';
 
-const GAMES: Record<ChapterId, GameFactory> = { keys: keysGame, drive: driveGame, tap: tapGame, count: countGame, jump: jumpGame };
+const GAMES: Record<ChapterId, GameFactory> = {
+  keys: keysGame,
+  drive: driveGame,
+  path: pathGame,
+  tap: tapGame,
+  give: giveGame,
+  count: countGame,
+  pattern: patternGame,
+  syll: syllGame,
+  jump: jumpGame,
+};
 
 const stage = document.getElementById('stage')!;
 const band = document.getElementById('band')!;
@@ -129,18 +149,11 @@ async function enterKiosk() {
 // ---------------------------------------------------------- Pantalla inicial
 
 const LANG_LABEL: Record<Lang, string> = { es: 'Castellano', ca: 'Català', en: 'English' };
-const GAME_LABEL: Record<ChapterId, string> = {
-  keys: '⌨️ Teclas',
-  drive: '🖱️ Conducir',
-  tap: '👆 Tocar',
-  count: '🎈 Contar',
-  jump: '⬆️ Saltar',
-};
 
-/** "nivel 3 de 18", con una pista de lo que significa cuando ayuda. */
+/** "nivel 3 de 18: elige el grupo con la cantidad pedida..." */
 function levelLabel(ch: ChapterId, lang: Lang): string {
   const lv = levelOf(ch, lang);
-  return `nivel ${lv + 1} de ${SKILLS[ch].max + 1}` + (ch === 'count' ? ` (hasta ${COUNT_MAX[lv]})` : '');
+  return `nivel ${lv + 1} de ${SKILLS[ch].max + 1}: ${GAME_INFO[ch].level(lv)}`;
 }
 
 function showStart() {
@@ -161,7 +174,14 @@ function showStart() {
   const play = el('button', 'play', sc);
   makeBip(play, 236, 150, 134);
   el('span', 'play-badge', play, '▶');
-  play.onclick = () => void run(STORY, true);
+  let plan: Planned[] = [];
+  play.onclick = () => void run(plan.map((p) => p.ch), true);
+
+  const parents = el('button', 'btn to-parents', sc, '👪 Zona de padres');
+  parents.onclick = () => {
+    stopVoice();
+    showParents(newScene('parents'), showStart);
+  };
 
   const panel = el('div', 'panel', sc);
 
@@ -185,7 +205,7 @@ function showStart() {
       save();
       langRow.querySelectorAll('.btn').forEach((x) => x.classList.toggle('sel', x === b));
       refreshVoice();
-      refreshProgress();
+      refreshPlan();
     };
   });
 
@@ -221,27 +241,30 @@ function showStart() {
     };
   }
 
-  const gameRow = el('div', 'row', panel);
+  const gameRow = el('div', 'row games', panel);
   el('span', 'label', gameRow, 'Solo un juego');
-  for (const id of STORY) el('button', 'btn', gameRow, GAME_LABEL[id]).onclick = () => void run([id], false);
+  const gameButtons = el('div', 'wrap', gameRow);
+  for (const id of STORY) {
+    el('button', 'btn', gameButtons, gameLabel(id)).onclick = () => {
+      if (available(settings.lang).includes(id)) void run([id], false);
+      else toast(`${gameLabel(id)} solo está en castellano y necesita una voz en ese idioma`);
+    };
+  }
 
-  const progressInfo = el('p', 'info', panel);
-  const refreshProgress = () => {
-    const last = stats.lastPlayed ? new Date(stats.lastPlayed).toLocaleDateString('es-ES') : 'todavía no ha jugado';
-    const known = knownAnimals(settings.lang);
-    progressInfo.textContent =
-      `Progreso: ${stats.stories} ${stats.stories === 1 ? 'historia completa' : 'historias completas'} · última partida: ${last}` +
-      (known.length ? ` · reconoce en ${LANG_LABEL[settings.lang].toLowerCase()}: ${known.join(' ')}` : '');
-    levelInfo.textContent =
-      'Niveles (suben solos con los aciertos): ' +
-      STORY.map((ch) => `${GAME_LABEL[ch].split(' ')[0]} ${levelOf(ch, settings.lang) + 1}`).join(' · ') +
-      ` · contar hasta ${COUNT_MAX[levelOf('count', settings.lang)]}`;
+  // La historia de cada día la elige el juego según lo que más conviene practicar (ver core/plan.ts).
+  const planInfo = el('p', 'info', panel);
+  const refreshPlan = () => {
+    plan = planStory(settings.lang);
+    planInfo.textContent = `Historia de hoy: ${plan.map((p) => gameLabel(p.ch)).join(' · ')}. El porqué y los progresos, en la zona de padres.`;
   };
-  const levelInfo = el('p', 'info', panel);
-  refreshProgress();
+  refreshPlan();
   panel.appendChild(voiceInfo);
   refreshVoice();
-  onVoices(() => voiceInfo.isConnected && refreshVoice());
+  onVoices(() => {
+    if (!voiceInfo.isConnected) return;
+    refreshVoice();
+    refreshPlan();
+  });
   el('p', 'info', panel, `Salir: mantén pulsado Esc  ·  Ctrl+→ capítulo siguiente  ·  Ctrl+↑ / Ctrl+↓ sube o baja el nivel del juego  ·  Ctrl+Intro vuelve aquí  ·  Versión ${__BUILD__}`);
 }
 
@@ -280,7 +303,17 @@ async function driveBy() {
 }
 
 /** Decorado de la página de historia de cada capítulo. */
-const STORY_SCENE: Record<ChapterId, string> = { keys: 'garage', drive: 'meadow', tap: 'farm', count: 'farm', jump: 'road' };
+const STORY_SCENE: Record<ChapterId, string> = {
+  keys: 'garage',
+  drive: 'meadow',
+  path: 'meadow',
+  tap: 'farm',
+  give: 'farm',
+  count: 'farm',
+  pattern: 'farm',
+  syll: 'farm',
+  jump: 'road',
+};
 
 /** El texto cambia cuando el niño ha subido de nivel y Bip ya pide cosas concretas. */
 function chapterText(ch: ChapterId, lang: Lang): string {
@@ -288,6 +321,9 @@ function chapterText(ch: ChapterId, lang: Lang): string {
   if (ch === 'keys' && lv > 0) return KEYS_ASK_TEXT[lang];
   if (ch === 'drive' && lv > 0) return DRIVE_ASK_TEXT[lang];
   if (ch === 'tap' && lv > 0 && voiceName(lang)) return TAP_FIND_TEXT[lang];
+  if (ch === 'path' && lv >= 4) return PATH_HIDDEN_TEXT[lang];
+  if (ch === 'give' && lv > 0) return GIVE_BUTTON_TEXT[lang];
+  if (ch === 'syll' && lv >= 4) return SYLL_READ_TEXT[lang];
   return CHAPTER_TEXT[ch][lang];
 }
 
@@ -301,9 +337,16 @@ function playChapter(ch: ChapterId): Promise<void> {
     const page = new Scope();
     let game: Game | null = null;
     let ended = false;
+    let startedAt = 0;
+    // Tiempo de juego del capítulo, para el informe (con tope, por si se queda la pantalla abierta).
+    const logTime = () => {
+      if (startedAt) recordTime(Math.min(performance.now() - startedAt, 10 * 60000));
+      startedAt = 0;
+    };
     const finish = () => {
       if (ended) return;
       ended = true;
+      logTime();
       skip = null;
       relevel = null;
       current = null;
@@ -315,6 +358,8 @@ function playChapter(ch: ChapterId): Promise<void> {
       if (ended) return;
       page.dispose();
       game?.stop();
+      logTime();
+      startedAt = performance.now();
       stopVoice();
       const root = newScene('');
       setBand(chapterText(ch, lang));
@@ -326,6 +371,7 @@ function playChapter(ch: ChapterId): Promise<void> {
     };
     current = {
       stop: () => {
+        logTime();
         page.dispose();
         game?.stop();
       },
@@ -335,7 +381,7 @@ function playChapter(ch: ChapterId): Promise<void> {
     relevel = (delta) => {
       nudge(ch, lang, delta);
       startGame();
-      toast(`${GAME_LABEL[ch]}: ${levelLabel(ch, lang)}`);
+      toast(`${gameLabel(ch)}: ${levelLabel(ch, lang)}`);
     };
 
     const text = chapterText(ch, lang);

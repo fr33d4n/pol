@@ -718,8 +718,10 @@ button {
   color: #fff;
   font-size: 30px;
   font-weight: 700;
-  border-radius: 999px;
-  white-space: nowrap;
+  border-radius: 40px;
+  max-width: 1400px;
+  width: max-content;
+  text-align: center;
   pointer-events: none;
 }
 
@@ -735,7 +737,11 @@ button {
 
 .bubble.glow,
 .critter.glow,
-.ccard.glow {
+.ccard.glow,
+.tile.glow,
+.pcard.glow,
+.popt.glow,
+.gok.glow {
   animation: halo 0.6s ease-in-out infinite alternate;
 }
 
@@ -892,7 +898,8 @@ button {
 }
 
 .ccard.num,
-.cask {
+.cask,
+.gask {
   font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', 'Segoe UI', sans-serif;
   font-weight: 900;
   line-height: 1;
@@ -995,4 +1002,456 @@ button {
 .hundreds .frame {
   border-width: 2px;
   border-radius: 7px;
+}
+
+/* ------------------------------------------- Pantalla inicial: más juegos */
+
+.to-parents {
+  position: absolute;
+  left: 40px;
+  top: 36px;
+  padding: 12px 26px;
+  font-size: 26px;
+}
+
+.row.games {
+  align-items: flex-start;
+}
+
+.games .label {
+  padding-top: 5px;
+}
+
+.games .wrap {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.games .btn {
+  padding: 5px 15px;
+  font-size: 20px;
+}
+
+/* --------------------------------------------------------------- Cargar */
+
+.crate {
+  position: absolute;
+  left: 150px;
+  top: 455px;
+  width: 580px;
+  height: 400px;
+  background: #c98a4b;
+  border: 8px solid #7b3f00;
+  border-radius: 20px;
+}
+
+.apple {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 88px;
+  transition:
+    left 0.3s,
+    top 0.3s,
+    font-size 0.3s;
+}
+
+.apple.in {
+  font-size: 74px;
+}
+
+.ghost {
+  position: absolute;
+  translate: -50% -50%;
+  width: 82px;
+  height: 82px;
+  border: 4px dashed rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.gask {
+  position: absolute;
+  left: 1010px;
+  top: 560px;
+  translate: -50% -50%;
+  font-size: 170px;
+  -webkit-text-stroke: 14px #fff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.15));
+  pointer-events: none;
+}
+
+.gok {
+  position: absolute;
+  left: 1390px;
+  top: 690px;
+  translate: -50% -50%;
+  width: 190px;
+  height: 190px;
+  display: none;
+  place-items: center;
+  border-radius: 50%;
+  border: 10px solid #1f7a33;
+  background: #2f9e44;
+  color: #fff;
+  font-size: 110px;
+  line-height: 1;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.18);
+}
+
+.gok.show {
+  display: grid;
+}
+
+/* --------------------------------------------------------------- Camino */
+
+.tile {
+  position: absolute;
+  translate: -50% -50%;
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 6px solid #cfdde7;
+  border-radius: 22px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12);
+  font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', 'Segoe UI', sans-serif;
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+  color: #1971c2;
+}
+
+.tile.big {
+  width: 168px;
+  height: 168px;
+  font-size: 74px;
+}
+
+.tile.visited {
+  background: #fff3b0;
+  border-color: #ffd21f;
+}
+
+.tile.unknown {
+  color: #b8c4cc;
+}
+
+.die {
+  position: absolute;
+  left: 800px;
+  top: 285px;
+  translate: -50% -50%;
+  width: 136px;
+  height: 136px;
+  display: none;
+  grid-auto-flow: column;
+  place-content: center;
+  gap: 18px;
+  background: #fff;
+  border: 6px solid #d99a00;
+  border-radius: 28px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+}
+
+.die.show {
+  display: grid;
+}
+
+.die i {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #2b2b2b;
+}
+
+.bip.hop {
+  transition: left 0.4s ease-in-out;
+}
+
+/* -------------------------------------------------------------- Sílabas */
+
+.sign {
+  position: absolute;
+  left: 830px;
+  top: 300px;
+  translate: -50% -50%;
+  min-width: 260px;
+  padding: 8px 50px 18px;
+  text-align: center;
+  white-space: nowrap;
+  background: #fff;
+  border: 8px solid #d99a00;
+  border-radius: 30px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.12);
+  font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', 'Segoe UI', sans-serif;
+  font-size: 170px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #1971c2;
+  pointer-events: none;
+}
+
+.sign.long {
+  font-size: 110px;
+}
+
+.sign .alt {
+  color: #e8590c;
+}
+
+.pcard {
+  position: absolute;
+  translate: -50% -50%;
+  width: 330px;
+  height: 330px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 8px solid #cfdde7;
+  border-radius: 40px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.12);
+  font-size: 190px;
+  transition:
+    scale 0.15s,
+    opacity 0.3s;
+}
+
+.pcard:hover {
+  scale: 1.04;
+}
+
+.pcard.speak {
+  scale: 1.12;
+  border-color: #4dabf7;
+}
+
+.pcard.dim,
+.popt.dim {
+  opacity: 0.45;
+}
+
+.pcard.glow,
+.popt.glow {
+  border-color: #ffd21f;
+}
+
+/* ------------------------------------------------------------ Guirnalda */
+
+.string {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 318px;
+  border-top: 6px solid #7b3f00;
+}
+
+.flag {
+  position: absolute;
+  top: 385px;
+  translate: -50% -50%;
+  width: 122px;
+  height: 122px;
+  display: grid;
+  place-items: center;
+  font-size: 112px;
+}
+
+.flag.gap {
+  border: 6px dashed #555;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', 'Segoe UI', sans-serif;
+  font-size: 76px;
+  font-weight: 900;
+  color: #555;
+}
+
+.popt {
+  position: absolute;
+  top: 690px;
+  translate: -50% -50%;
+  width: 230px;
+  height: 230px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 8px solid #cfdde7;
+  border-radius: 50%;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.12);
+  font-size: 150px;
+  transition:
+    scale 0.15s,
+    opacity 0.3s;
+}
+
+.popt:hover {
+  scale: 1.05;
+}
+
+/* ------------------------------------------------------- Zona de padres */
+
+.parents {
+  background: #e8f0f5;
+}
+
+.phead {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 20px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.phead h1 {
+  margin: 0;
+  font-size: 40px;
+  color: #14213d;
+}
+
+.hint {
+  font-size: 19px;
+  color: #5b6770;
+}
+
+.report {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 104px;
+  bottom: 24px;
+  overflow-y: auto;
+  padding: 4px 36px 30px;
+  background: #fff;
+  border-radius: 24px;
+  color: #2b2b2b;
+  font-size: 21px;
+  line-height: 1.4;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.report h2 {
+  margin: 26px 0 8px;
+  font-size: 28px;
+  color: #14213d;
+}
+
+.report p.hint {
+  margin: 4px 0 10px;
+}
+
+.report ul {
+  margin: 6px 0;
+  padding-left: 26px;
+}
+
+.report li {
+  margin: 7px 0;
+}
+
+.tiles {
+  display: flex;
+  gap: 16px;
+}
+
+.ptile {
+  flex: 1;
+  padding: 10px 18px 12px;
+  background: #fff8dc;
+  border: 3px solid #ffd21f;
+  border-radius: 18px;
+}
+
+.ptile b {
+  display: block;
+  font-size: 40px;
+  line-height: 1.2;
+}
+
+.ptile span {
+  font-size: 18px;
+  color: #555;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.report table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 18px;
+}
+
+.report th {
+  padding: 8px 10px;
+  text-align: left;
+  background: #f1f5f8;
+}
+
+.report td {
+  padding: 10px;
+  border-top: 1px solid #dde5ea;
+  vertical-align: top;
+}
+
+.report td b {
+  display: block;
+  white-space: nowrap;
+}
+
+.tag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tag.strong {
+  background: #d3f9d8;
+  color: #1f6b2f;
+}
+
+.tag.weak {
+  background: #ffe8cc;
+  color: #a34a00;
+}
+
+.tag.steady {
+  background: #d0ebff;
+  color: #1864ab;
+}
+
+.bar {
+  height: 10px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  background: #e9ecef;
+  border-radius: 999px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: #e8a900;
+}
+
+.report .warn {
+  color: #a34a00;
+  font-weight: 600;
 }

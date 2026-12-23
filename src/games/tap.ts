@@ -7,7 +7,7 @@ import { ANIMALS, nameIt, whereIs, WILD_ANIMALS, type Animal } from '../content'
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, el, pick, popIn, Scope, shuffle, stagePoint } from '../core/fx';
-import { levelOf, report } from '../core/levels';
+import { explore, levelOf, report } from '../core/levels';
 import { knownAnimals, recordFind, recordTap, stats } from '../core/store';
 import { say, voiceName } from '../core/voice';
 import type { GameFactory, Lang } from '../types';
@@ -136,7 +136,7 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
       if (firstTry) {
         firstTry = false;
         recordFind(lang, slots[target]!.animal.emoji, false);
-        report('tap', lang, false);
+        report('tap', lang, false, slots[target]!.animal.emoji);
       }
       sfx.tick();
       slot.node.animate([{ translate: '-50% -50%' }, { translate: '-56% -50%' }, { translate: '-44% -50%' }, { translate: '-50% -50%' }], {
@@ -149,10 +149,10 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
 
     if (target >= 0 && firstTry) {
       recordFind(lang, slot.animal.emoji, true);
-      report('tap', lang, true);
+      report('tap', lang, true, slot.animal.emoji);
     } else if (target < 0 && hasVoice && level() === 0) {
       // Juego libre: una sesión completa basta para pasar a que Bip pida animales.
-      report('tap', lang, true, GOAL);
+      explore('tap', lang, GOAL);
     }
     slot.busy = true;
     slot.node.classList.remove('glow');

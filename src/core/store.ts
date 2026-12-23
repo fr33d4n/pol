@@ -26,6 +26,17 @@ export interface Stats {
   lastPlayed: string | null;
   /** Nivel alcanzado en cada habilidad (ver core/levels.ts). */
   skills: Record<string, Skill>;
+  /** Últimos resultados de cada contenido concreto: items[habilidad][contenido] = "10110" (1 = acierto a la primera). */
+  items: Record<string, Record<string, string>>;
+  /** Diario por fecha (AAAA-MM-DD), para el informe de la zona de padres. */
+  days: Record<string, Day>;
+}
+
+export interface Day {
+  /** Milisegundos de juego ese día. */
+  ms: number;
+  /** Por habilidad: [aciertos a la primera, fallos, nivel al terminar]. */
+  g: Record<string, [number, number, number]>;
 }
 
 export interface Skill {
@@ -33,6 +44,10 @@ export interface Skill {
   /** Aciertos seguidos a la primera y fallos seguidos en el nivel actual. */
   streak: number;
   misses: number;
+  /** Últimos intentos, del más antiguo al más reciente: "1" acierto a la primera, "0" fallo. */
+  recent?: string;
+  /** Fecha (AAAA-MM-DD) del último día que se jugó. */
+  last?: string;
 }
 
 interface Save {
@@ -49,13 +64,15 @@ function defaults(): Save {
     settings: { lang: 'es', narrator: 'parent', fullscreen: true },
     stats: {
       stories: 0,
-      chapters: { keys: 0, drive: 0, tap: 0, count: 0, jump: 0 },
+      chapters: { keys: 0, drive: 0, path: 0, tap: 0, give: 0, count: 0, pattern: 0, syll: 0, jump: 0 },
       taps: 0,
       jumps: 0,
       splashes: 0,
       find: { es: {}, ca: {}, en: {} },
       lastPlayed: null,
       skills: {},
+      items: {},
+      days: {},
     },
   };
 }
@@ -71,6 +88,8 @@ function load(): Save {
         chapters: { ...d.stats.chapters, ...s.stats?.chapters },
         find: { ...d.stats.find, ...s.stats?.find },
         skills: { ...s.stats?.skills },
+        items: { ...s.stats?.items },
+        days: { ...s.stats?.days },
       });
       // Partidas anteriores a los niveles: se conserva lo que ya había demostrado.
       if (!s.stats?.skills) {
@@ -102,6 +121,27 @@ export function save() {
 
 // Pide al navegador que no borre estos datos al hacer limpieza automática.
 void navigator.storage?.persist?.().catch(() => false);
+
+/** Fecha local de hoy, AAAA-MM-DD. */
+export const today = () => new Date().toLocaleDateString('sv-SE');
+
+const KEEP_DAYS = 120;
+
+/** Entrada de hoy en el diario (se crea si no existe y se descartan las más antiguas). */
+export function dayEntry(): Day {
+  const key = today();
+  if (!stats.days[key]) {
+    stats.days[key] = { ms: 0, g: {} };
+    const keys = Object.keys(stats.days).sort();
+    for (const old of keys.slice(0, Math.max(0, keys.length - KEEP_DAYS))) delete stats.days[old];
+  }
+  return stats.days[key];
+}
+
+export function recordTime(ms: number) {
+  dayEntry().ms += ms;
+  save();
+}
 
 export function recordTap() {
   stats.taps++;

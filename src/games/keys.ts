@@ -9,7 +9,7 @@ import { FIRST_LETTERS, letterName, letterWord, pressIt } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, el, fadeOut, pick, popIn, rand, Scope, stagePoint } from '../core/fx';
-import { levelOf, report } from '../core/levels';
+import { explore, levelOf, report, weakItems } from '../core/levels';
 import { say } from '../core/voice';
 import type { GameFactory } from '../types';
 
@@ -139,7 +139,9 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     if (finished || lv === 0) return;
     const my = ++askId;
     const previous = prompt.textContent;
-    let t = pick(POOLS[lv]);
+    // De vez en cuando vuelve una tecla que le ha costado.
+    const weak = weakItems('keys', lang).filter((w) => POOLS[lv].includes(w) && w !== previous);
+    let t = weak.length && Math.random() < 0.3 ? pick(weak) : pick(POOLS[lv]);
     while (t === previous) t = pick(POOLS[lv]);
     target = t;
     firstTry = true;
@@ -167,7 +169,7 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
       // Juego libre: todo vale y todo despierta un poco a Bip.
       if (ch) showKey(ch);
       else firework();
-      report('keys', lang, true, FREE_GOAL);
+      explore('keys', lang, FREE_GOAL);
       step();
       return;
     }
@@ -176,7 +178,7 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     showKey(ch, ch === target);
     if (!target) return;
     if (ch === target) {
-      if (firstTry) report('keys', lang, true);
+      if (firstTry) report('keys', lang, true, ch);
       clearTarget();
       step();
       if (!finished) s.timeout(ask, /\d/.test(ch) ? 2000 + Number(ch) * 900 : 2600);
@@ -185,7 +187,7 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     // No era esa: la tecla pulsada se muestra igualmente, aparece el dibujo del teclado y se repite la petición.
     if (firstTry) {
       firstTry = false;
-      report('keys', lang, false);
+      report('keys', lang, false, target);
       if (level() === 0) return clearTarget();
     }
     showMap();

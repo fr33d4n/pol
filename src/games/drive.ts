@@ -6,7 +6,7 @@ import { catchIt, FIRST_LETTERS, letterName } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, clamp, el, fadeOut, H, pick, popIn, rand, Scope, shuffle, stagePoint, W } from '../core/fx';
-import { levelOf, report } from '../core/levels';
+import { explore, levelOf, report, weakItems } from '../core/levels';
 import { say, voiceName } from '../core/voice';
 import type { GameFactory } from '../types';
 
@@ -76,6 +76,9 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
       return l;
     }
     const { range } = askParams(lv);
+    // De vez en cuando vuelve un número que le ha costado.
+    const weak = weakItems('drive', lang).filter((w) => Number(w) <= range && !bubbles.some((b) => b.label === w));
+    if (weak.length && Math.random() < 0.3) return pick(weak);
     let l = '';
     do l = String(1 + Math.floor(Math.random() * range));
     while (bubbles.some((b) => b.label === l));
@@ -124,7 +127,9 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
   function ask() {
     if (finished || level() === 0) return;
     refill();
-    const t = pick(bubbles);
+    const weak = weakItems('drive', lang);
+    const hard = bubbles.filter((b) => weak.includes(b.label));
+    const t = hard.length && Math.random() < 0.6 ? pick(hard) : pick(bubbles);
     const my = ++askId;
     target = t;
     firstTry = true;
@@ -160,12 +165,12 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
   function popFree(b: Bubble) {
     pop(b);
     void say(/\d/.test(b.label) ? b.label : `${letterName(lang, b.label)}.`, lang);
-    report('drive', lang, true, FREE_GOAL);
+    explore('drive', lang, FREE_GOAL);
     if (!finishIfDone()) s.timeout(refill, 700);
   }
 
   function popTarget(b: Bubble) {
-    if (firstTry) report('drive', lang, true);
+    if (firstTry) report('drive', lang, true, b.label);
     clearTarget();
     pop(b);
     if (finishIfDone()) return;
@@ -185,7 +190,7 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
     sfx.tick();
     if (firstTry) {
       firstTry = false;
-      report('drive', lang, false);
+      report('drive', lang, false, target?.label);
       if (level() === 0) {
         // Demasiado difícil por ahora: se vuelve a atrapar libremente.
         clearTarget();

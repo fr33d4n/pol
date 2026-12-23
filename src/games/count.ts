@@ -6,8 +6,8 @@
 import { hereAre, HOW_MANY, whereAre, yes } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
-import { burst, el, popIn, Scope, shuffle, stagePoint, wait } from '../core/fx';
-import { levelOf, report } from '../core/levels';
+import { burst, el, pick, popIn, Scope, shuffle, stagePoint, wait } from '../core/fx';
+import { levelOf, report, weakItems } from '../core/levels';
 import { say } from '../core/voice';
 import type { GameFactory } from '../types';
 
@@ -108,7 +108,9 @@ export const countGame: GameFactory = ({ root, lang, done, progress }) => {
     const my = ++trial;
     layer.replaceChildren();
     const p = params(levelOf('count', lang));
-    let n = pickTarget(p);
+    // De vez en cuando vuelve una cantidad que le ha costado.
+    const weak = weakItems('count', lang).map(Number).filter((w) => w <= p.max && w !== last);
+    let n = weak.length && Math.random() < 0.3 ? pick(weak) : pickTarget(p);
     while (n === last) n = pickTarget(p);
     last = n;
     const values = shuffle([n, ...distractors(n, p)]);
@@ -179,7 +181,7 @@ export const countGame: GameFactory = ({ root, lang, done, progress }) => {
       if (values[i] !== n) {
         if (firstTry) {
           firstTry = false;
-          report('count', lang, false);
+          report('count', lang, false, n);
         }
         sfx.tick();
         cards[i].classList.add('dim');
@@ -190,7 +192,7 @@ export const countGame: GameFactory = ({ root, lang, done, progress }) => {
         return;
       }
       solved = true;
-      if (firstTry) report('count', lang, true);
+      if (firstTry) report('count', lang, true, n);
       sfx.chime(count);
       burst(layer, xs[i], cardY, 16, 240);
       void say(yes(lang, n), lang);
