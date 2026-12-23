@@ -209,7 +209,9 @@ function showStart() {
     };
   });
 
-  const screenRow = el('div', 'row screen-row', panel);
+  // Pantalla y narrador comparten fila: el panel tiene que caber entero bajo el botón de jugar.
+  const optRow = el('div', 'row', panel);
+  const screenRow = el('div', 'group', optRow);
   el('span', 'label', screenRow, 'Pantalla');
   const screens = [
     [true, '⛶ Completa'],
@@ -226,7 +228,7 @@ function showStart() {
     };
   }
 
-  const narRow = el('div', 'row', panel);
+  const narRow = el('div', 'group', optRow);
   el('span', 'label', narRow, 'La historia');
   const narrators = [
     ['parent', '📖 La leo yo'],
@@ -265,7 +267,15 @@ function showStart() {
     refreshVoice();
     refreshPlan();
   });
-  el('p', 'info', panel, `Salir: mantén pulsado Esc  ·  Ctrl+→ capítulo siguiente  ·  Ctrl+↑ / Ctrl+↓ sube o baja el nivel del juego  ·  Ctrl+Intro vuelve aquí  ·  Versión ${__BUILD__}`);
+  el('p', 'info', panel, `Salir: mantén Esc  ·  Ctrl+→ capítulo siguiente  ·  Ctrl+↑ / Ctrl+↓ nivel  ·  Ctrl+Intro vuelve aquí  ·  Versión ${__BUILD__}`);
+
+  // Red de seguridad: si algún texto ocupa más líneas de las previstas, el panel se encoge en vez de salirse.
+  const fit = () => {
+    const room = H - panel.offsetTop - 12;
+    panel.style.scale = panel.offsetHeight > room ? String(room / panel.offsetHeight) : '';
+  };
+  fit();
+  new ResizeObserver(fit).observe(panel);
 }
 
 // ------------------------------------------------------------------ Historia

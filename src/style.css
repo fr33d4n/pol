@@ -245,8 +245,9 @@ button {
 .panel {
   position: absolute;
   left: 50%;
-  top: 468px;
+  top: 474px;
   translate: -50% 0;
+  transform-origin: 50% 0;
   width: 1280px;
   padding: 10px 26px;
   background: rgba(255, 255, 255, 0.93);
@@ -259,6 +260,21 @@ button {
   align-items: center;
   gap: 12px;
   margin: 6px 0;
+}
+
+.panel .group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel .group + .group {
+  margin-left: 36px;
+}
+
+.panel .group + .group .label {
+  width: auto;
+  margin-right: 6px;
 }
 
 .panel .label {
