@@ -5,6 +5,7 @@
 import type { ChapterId } from '../types';
 import { COUNT_MAX } from './count';
 import { GIVE_MAX } from './give';
+import { PATH_MAX } from './path';
 
 export interface GameInfo {
   icon: string;
@@ -52,15 +53,7 @@ export const GAME_INFO: Record<ChapterId, GameInfo> = {
     name: 'Camino',
     area: 'Números',
     trains: 'El orden de los números y cuál viene después (recta numérica)',
-    level: list([
-      'Avanza por casillas del 1 al 10, con las siguientes iluminadas',
-      'Avanza por casillas del 1 al 10 según el dado',
-      'Avanza por casillas del 11 al 20',
-      'Avanza por casillas hasta el 30',
-      'Con los números borrados, dice cuál viene después (hasta 20)',
-      'Dice qué número viene después, hasta 50',
-      'Dice qué número viene después, hasta 100',
-    ]),
+    level: (lv) => `Dice qué número viene después, hasta el ${PATH_MAX[Math.min(lv, PATH_MAX.length - 1)]}, eligiendo entre ${lv < 2 ? 2 : 3}`,
     items: 'los números',
     tip: 'Un juego de mesa con casillas en línea recta numeradas: que al mover la ficha diga el número de cada casilla («siete, ocho») en vez de «uno, dos».',
   },
@@ -68,15 +61,16 @@ export const GAME_INFO: Record<ChapterId, GameInfo> = {
     icon: '👆',
     name: 'Tocar',
     area: 'Vocabulario',
-    trains: 'Vocabulario oral y clic con el ratón',
+    trains: 'Vocabulario oral, clic y arrastrar con el ratón',
     level: list([
-      'Hace clic en los animales y oye cómo se llaman',
-      'Encuentra el animal que se le pide entre 2',
-      'Encuentra el animal que se le pide entre 3',
-      'Entre 3, con animales salvajes además de los de granja',
-      'Encuentra el animal que se le pide entre 4',
+      'Hace clic en animales y cosas de la granja y oye cómo se llaman',
+      'Encuentra lo que se le pide entre 2',
+      'Encuentra lo que se le pide entre 3',
+      'Entre 3, y lo arrastra hasta el remolque',
+      'Lo mismo, con animales salvajes además',
+      'Entre 4, y lo arrastra hasta el sitio marcado del remolque',
     ]),
-    items: 'los animales',
+    items: 'las palabras',
     tip: 'Leer cuentos señalando y preguntando «¿qué es esto?». En catalán y en inglés lo que más pesa es que alguien le hable y le lea en ese idioma.',
   },
   give: {
@@ -86,8 +80,8 @@ export const GAME_INFO: Record<ChapterId, GameInfo> = {
     trains: 'Preparar una cantidad exacta y saber parar (entender qué significa cada número)',
     level: (lv) =>
       lv === 0
-        ? 'Carga hasta 3 manzanas; el juego para solo cuando llega'
-        : `Carga la cantidad pedida, hasta ${GIVE_MAX[Math.min(lv, GIVE_MAX.length - 1)]}, y avisa cuando cree que están justas${lv <= 2 ? ' (la voz cuenta con él)' : ' (la voz ya no cuenta)'}`,
+        ? 'Carga hasta 3 cosas con un clic; el juego para solo cuando llega'
+        : `Carga la cantidad pedida, hasta ${GIVE_MAX[Math.min(lv, GIVE_MAX.length - 1)]}${lv >= 3 ? ', arrastrando cada una al remolque' : ''}, y avisa cuando cree que están justas${lv <= 2 ? ' (la voz cuenta con él)' : ' (la voz ya no cuenta)'}`,
     items: 'las cantidades',
     tip: 'Pedirle cantidades exactas de un montón mayor: «tráeme cinco pinzas». Si se pasa o se queda corto, contadlas juntos y que lo arregle él.',
   },
@@ -98,7 +92,7 @@ export const GAME_INFO: Record<ChapterId, GameInfo> = {
     trains: 'Relacionar el número escrito y dicho con la cantidad',
     level: (lv) => {
       const i = Math.min(lv, COUNT_MAX.length - 1);
-      return `Elige el grupo con la cantidad pedida, hasta ${COUNT_MAX[i]}, entre ${i < 2 ? '2 opciones muy distintas' : i < 3 ? '3 opciones distintas' : '3 opciones parecidas'}${i >= 4 ? '; a veces ve el grupo y elige el número' : ''}`;
+      return `Elige el grupo con la cantidad pedida, hasta ${COUNT_MAX[i]}, entre ${i < 2 ? '2 grupos muy distintos' : i < 3 ? '3 grupos distintos' : i < 5 ? '3 grupos parecidos' : '4 grupos parecidos'}${i >= 4 ? '; a veces ve el grupo y elige el número' : ''}`;
     },
     items: 'las cantidades',
     tip: 'Al poner la mesa o recoger juguetes, decir primero cuántos hay y luego contarlos juntos: «¡Cuatro! Uno, dos, tres, cuatro».',
@@ -110,10 +104,11 @@ export const GAME_INFO: Record<ChapterId, GameInfo> = {
     trains: 'Descubrir la regla de una serie y continuarla (razonamiento)',
     level: list([
       'Continúa una serie de dos colores alternos',
-      'Continúa series con un color repetido (AAB, ABB)',
-      'Continúa series de tres colores',
-      'Continúa series más largas (AABB, ABCC)',
-      'Completa un hueco en medio de la serie',
+      'Completa un hueco en medio de una serie de dos colores y continúa series con un color repetido',
+      'Continúa series de tres colores y completa huecos en series con un color repetido',
+      'Completa huecos en series de tres colores y continúa series más largas',
+      'Completa huecos en series largas (AABB, ABCC)',
+      'Completa huecos en series con cuatro posiciones y colores que se repiten salteados',
     ]),
     items: 'las series',
     tip: 'Hacer series con pinzas, bloques o cuentas de colores (rojo, azul, rojo, azul…) y que las continúe; después, una con un error para que lo encuentre.',
@@ -141,7 +136,7 @@ export const GAME_INFO: Record<ChapterId, GameInfo> = {
     area: 'Teclado y ratón',
     trains: 'Pulsar una tecla en el momento justo (coordinación y saber esperar)',
     level: list([
-      'Salta con la barra espaciadora; Bip le espera parado',
+      'Salta con la barra espaciadora; Bip le espera parado (una franja verde en la carretera marca cuándo saltar)',
       'Bip frena mucho delante de cada charco',
       'Bip frena solo un poco',
       'Bip no frena',

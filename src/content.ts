@@ -42,6 +42,22 @@ export const WILD_ANIMALS: Animal[] = [
   { emoji: '🐢', es: ['la', 'tortuga'], ca: ['la', 'tortuga'], en: ['the', 'turtle'] },
 ];
 
+/** Cosas de la granja que se mezclan con los animales en "Tocar" desde el principio. */
+export const FARM_THINGS: Animal[] = [
+  { emoji: '🚜', es: ['el', 'tractor'], ca: ['el', 'tractor'], en: ['the', 'tractor'] },
+  { emoji: '🪣', es: ['el', 'cubo'], ca: ['la', 'galleda'], en: ['the', 'bucket'] },
+  { emoji: '🧹', es: ['la', 'escoba'], ca: ["l'", 'escombra'], en: ['the', 'broom'] },
+  { emoji: '🔨', es: ['el', 'martillo'], ca: ['el', 'martell'], en: ['the', 'hammer'] },
+  { emoji: '🪜', es: ['la', 'escalera'], ca: ["l'", 'escala'], en: ['the', 'ladder'] },
+  { emoji: '🧺', es: ['la', 'cesta'], ca: ['el', 'cistell'], en: ['the', 'basket'] },
+  { emoji: '🥚', es: ['el', 'huevo'], ca: ["l'", 'ou'], en: ['the', 'egg'] },
+  { emoji: '🌻', es: ['el', 'girasol'], ca: ['el', 'gira-sol'], en: ['the', 'sunflower'] },
+  { emoji: '🥕', es: ['la', 'zanahoria'], ca: ['la', 'pastanaga'], en: ['the', 'carrot'] },
+  { emoji: '🔔', es: ['la', 'campana'], ca: ['la', 'campana'], en: ['the', 'bell'] },
+  { emoji: '🌽', es: ['el', 'maíz'], ca: ['el', 'blat de moro'], en: ['the', 'corn'] },
+  { emoji: '🍅', es: ['el', 'tomate'], ca: ['el', 'tomàquet'], en: ['the', 'tomato'] },
+];
+
 function withArticle(lang: Lang, a: Animal): string {
   const [art, name] = a[lang];
   return art.endsWith("'") ? art + name : `${art} ${name}`;
@@ -136,24 +152,24 @@ export const CHAPTER_TEXT: Record<ChapterId, Texts> = {
     en: 'Bip is awake! But the wind has blown away the letters and numbers from the party sign. Move the mouse to take Bip to them and stay on top for a moment to catch them.',
   },
   tap: {
-    es: 'Bip ha llegado a la granja. Los animales quieren ir a la fiesta. Toca a cada animal para que suba al remolque.',
-    ca: 'En Bip ha arribat a la granja. Els animals volen anar a la festa. Toca cada animal perquè pugi al remolc.',
-    en: 'Bip is at the farm. The animals want to go to the party. Click each animal so it hops into the trailer.',
+    es: 'Bip ha llegado a la granja. Hay que llevar a la fiesta animales y cosas de la granja. Toca cada uno para que suba al remolque.',
+    ca: 'En Bip ha arribat a la granja. Cal portar a la festa animals i coses de la granja. Toca cada un perquè pugi al remolc.',
+    en: 'Bip is at the farm. Animals and farm things need to go to the party. Click each one so it hops into the trailer.',
   },
   count: {
-    es: 'Para la fiesta hacen falta globos. Escucha cuántos pide Bip y toca el grupo que tiene justo esos.',
-    ca: 'Per a la festa calen globus. Escolta quants en demana en Bip i toca el grup que en té justament aquests.',
-    en: 'The party needs balloons. Listen to how many Bip asks for and click the group that has exactly that many.',
+    es: 'Para la fiesta hacen falta muchas cosas: globos, tomates, zanahorias… Escucha cuántas pide Bip y toca el grupo que tiene justo esas.',
+    ca: 'Per a la festa calen moltes coses: globus, tomàquets, pastanagues… Escolta quantes en demana en Bip i toca el grup que en té justament aquestes.',
+    en: 'The party needs lots of things: balloons, tomatoes, carrots… Listen to how many Bip asks for and click the group that has exactly that many.',
   },
   path: {
-    es: 'El camino a la granja es de casillas con números. Mira cuántos puntos tiene el dado y toca las casillas siguientes, una a una, para que Bip avance.',
-    ca: "El camí cap a la granja és fet de caselles amb números. Mira quants punts té el dau i toca les caselles següents, d'una en una, perquè en Bip avanci.",
-    en: 'The road to the farm is made of numbered squares. Look at how many dots the dice shows and click the next squares, one by one, to move Bip forward.',
+    es: 'El camino a la granja es de casillas con números, pero la lluvia ha borrado los de delante. Mira en qué número está Bip y toca el que viene después para que avance.',
+    ca: "El camí cap a la granja és fet de caselles amb números, però la pluja ha esborrat els de davant. Mira a quin número és en Bip i toca el que ve després perquè avanci.",
+    en: 'The road to the farm is made of numbered squares, but the rain has washed away the ones ahead. Look at the number Bip is on and click the one that comes next to move him forward.',
   },
   give: {
-    es: 'En la fiesta habrá merienda y Bip lleva las manzanas. Escucha cuántas pide y tócalas una a una para cargarlas en el remolque.',
-    ca: "A la festa hi haurà berenar i en Bip porta les pomes. Escolta quantes en demana i toca-les d'una en una per carregar-les al remolc.",
-    en: 'There will be a picnic at the party and Bip is bringing the apples. Listen to how many he asks for and click them one by one to load them into the trailer.',
+    es: 'En la fiesta habrá merienda y Bip lleva la fruta. Escucha cuántas pide y tócalas una a una para cargarlas en el remolque.',
+    ca: "A la festa hi haurà berenar i en Bip porta la fruita. Escolta quantes en demana i toca-les d'una en una per carregar-les al remolc.",
+    en: 'There will be a picnic at the party and Bip is bringing the fruit. Listen to how many he asks for and click them one by one to load them into the trailer.',
   },
   pattern: {
     es: 'Hay que colgar la guirnalda de la fiesta. Mira cómo se repiten los colores y toca el que va en el hueco.',
@@ -186,23 +202,32 @@ export const DRIVE_ASK_TEXT: Texts = {
 };
 
 export const TAP_FIND_TEXT: Texts = {
-  es: 'Bip ha llegado a la granja. Los animales quieren ir a la fiesta. Escucha a quién llama Bip y tócalo para que suba al remolque.',
-  ca: "En Bip ha arribat a la granja. Els animals volen anar a la festa. Escolta quin animal crida en Bip i toca'l perquè pugi al remolc.",
-  en: 'Bip is at the farm. The animals want to go to the party. Listen to who Bip is calling and click that animal so it hops into the trailer.',
+  es: 'Bip ha llegado a la granja. Hay que llevar a la fiesta animales y cosas de la granja. Escucha qué pide Bip y tócalo para que suba al remolque.',
+  ca: "En Bip ha arribat a la granja. Cal portar a la festa animals i coses de la granja. Escolta què demana en Bip i toca-ho perquè pugi al remolc.",
+  en: 'Bip is at the farm. Animals and farm things need to go to the party. Listen to what Bip asks for and click it so it hops into the trailer.',
 };
 
-/** "Camino" cuando los números de las casillas ya no se ven. */
-export const PATH_HIDDEN_TEXT: Texts = {
-  es: 'El camino a la granja es de casillas, pero se han borrado los números. Mira dónde está Bip y toca el número que viene después.',
-  ca: "El camí cap a la granja és fet de caselles, però s'han esborrat els números. Mira on és en Bip i toca el número que ve després.",
-  en: 'The road to the farm is made of squares, but the numbers have rubbed off. Look where Bip is and click the number that comes next.',
+/** "Tocar" cuando además hay que arrastrar hasta el remolque. */
+export const TAP_DRAG_TEXT: Texts = {
+  es: 'Bip ha llegado a la granja. Hay que llevar a la fiesta animales y cosas de la granja. Escucha qué pide Bip, agárralo con el ratón y arrástralo hasta el remolque.',
+  ca: "En Bip ha arribat a la granja. Cal portar a la festa animals i coses de la granja. Escolta què demana en Bip, agafa-ho amb el ratolí i arrossega-ho fins al remolc.",
+  en: 'Bip is at the farm. Animals and farm things need to go to the party. Listen to what Bip asks for, grab it with the mouse and drag it to the trailer.',
+};
+
+export const DRAG_IT: Texts = { es: 'Arrástralo hasta el remolque.', ca: 'Arrossega-ho fins al remolc.', en: 'Drag it to the trailer.' };
+
+/** "Cargar" cuando hay que arrastrar. */
+export const GIVE_DRAG_TEXT: Texts = {
+  es: 'En la fiesta habrá merienda y Bip lleva la fruta. Escucha cuántas pide, arrástralas una a una hasta el remolque y, cuando estén justas, toca el botón verde.',
+  ca: "A la festa hi haurà berenar i en Bip porta la fruita. Escolta quantes en demana, arrossega-les d'una en una fins al remolc i, quan hi siguin justes, toca el botó verd.",
+  en: 'There will be a picnic at the party and Bip is bringing the fruit. Listen to how many he asks for, drag them one by one to the trailer and, when there are just enough, click the green button.',
 };
 
 /** "Cargar" cuando ya tiene que avisar él de que ha terminado. */
 export const GIVE_BUTTON_TEXT: Texts = {
-  es: 'En la fiesta habrá merienda y Bip lleva las manzanas. Escucha cuántas pide, tócalas una a una para cargarlas y, cuando estén justas, toca el botón verde.',
-  ca: "A la festa hi haurà berenar i en Bip porta les pomes. Escolta quantes en demana, toca-les d'una en una per carregar-les i, quan hi siguin justes, toca el botó verd.",
-  en: 'There will be a picnic at the party and Bip is bringing the apples. Listen to how many he asks for, click them one by one to load them and, when there are just enough, click the green button.',
+  es: 'En la fiesta habrá merienda y Bip lleva la fruta. Escucha cuántas pide, tócalas una a una para cargarlas y, cuando estén justas, toca el botón verde.',
+  ca: "A la festa hi haurà berenar i en Bip porta la fruita. Escolta quantes en demana, toca-les d'una en una per carregar-les i, quan hi siguin justes, toca el botó verd.",
+  en: 'There will be a picnic at the party and Bip is bringing the fruit. Listen to how many he asks for, click them one by one to load them and, when there are just enough, click the green button.',
 };
 
 /** "Sílabas" cuando ya no se dice el sonido y hay que leerlo. */
@@ -231,9 +256,9 @@ export const DONE_TEXT: Record<ChapterId, Texts> = {
   keys: { es: '¡Has despertado a Bip!', ca: 'Has despertat en Bip!', en: 'You woke Bip up!' },
   drive: { es: '¡Los has atrapado todos!', ca: 'Els has atrapat tots!', en: 'You caught them all!' },
   tap: { es: '¡Todos han subido al remolque!', ca: 'Tots han pujat al remolc!', en: 'Everyone is in the trailer!' },
-  count: { es: '¡Ya tenemos los globos!', ca: 'Ja tenim els globus!', en: 'We have the balloons!' },
+  count: { es: '¡Ya lo tenemos todo!', ca: 'Ja ho tenim tot!', en: 'We have everything!' },
   path: { es: '¡Bip ha llegado al final del camino!', ca: 'En Bip ha arribat al final del camí!', en: 'Bip reached the end of the road!' },
-  give: { es: '¡Ya están cargadas las manzanas!', ca: 'Les pomes ja estan carregades!', en: 'The apples are loaded!' },
+  give: { es: '¡Ya está todo cargado!', ca: 'Ja està tot carregat!', en: 'Everything is loaded!' },
   pattern: { es: '¡Has terminado la guirnalda!', ca: 'Has acabat la garlanda!', en: 'You finished the garland!' },
   syll: { es: '¡Has encontrado todos los regalos!', ca: 'Has trobat tots els regals!', en: 'You found all the presents!' },
   jump: { es: '¡Has saltado los charcos!', ca: 'Has saltat els bassals!', en: 'You jumped over the puddles!' },
@@ -303,14 +328,65 @@ export function heroText(text: string, lang: Lang, avatar: string, colour: strin
   return text.replace('{hero}', hero).replace('{home}', home);
 }
 
-/** "¿Dónde hay 3 globos?" */
-export function whereAre(lang: Lang, n: number): string {
-  if (lang === 'es') return n === 1 ? '¿Dónde hay un globo?' : `¿Dónde hay ${n} globos?`;
-  if (lang === 'ca') return n === 1 ? 'On hi ha un globus?' : `On hi ha ${n} globus?`;
-  return n === 1 ? 'Where is one balloon?' : `Where are ${n} balloons?`;
+/** Cosas que se cuentan: [singular, plural, femenino] por idioma. */
+export interface Thing {
+  emoji: string;
+  es: [string, string, boolean];
+  ca: [string, string, boolean];
+  en: [string, string];
 }
 
-export const HOW_MANY: Texts = { es: '¿Cuántos globos hay?', ca: 'Quants globus hi ha?', en: 'How many balloons are there?' };
+export const THINGS: Thing[] = [
+  { emoji: '🎈', es: ['globo', 'globos', false], ca: ['globus', 'globus', false], en: ['balloon', 'balloons'] },
+  { emoji: '🍅', es: ['tomate', 'tomates', false], ca: ['tomàquet', 'tomàquets', false], en: ['tomato', 'tomatoes'] },
+  { emoji: '🥕', es: ['zanahoria', 'zanahorias', true], ca: ['pastanaga', 'pastanagues', true], en: ['carrot', 'carrots'] },
+  { emoji: '🍎', es: ['manzana', 'manzanas', true], ca: ['poma', 'pomes', true], en: ['apple', 'apples'] },
+  { emoji: '🥚', es: ['huevo', 'huevos', false], ca: ['ou', 'ous', false], en: ['egg', 'eggs'] },
+  { emoji: '🐥', es: ['pollito', 'pollitos', false], ca: ['pollet', 'pollets', false], en: ['chick', 'chicks'] },
+  { emoji: '🌻', es: ['girasol', 'girasoles', false], ca: ['gira-sol', 'gira-sols', false], en: ['sunflower', 'sunflowers'] },
+  { emoji: '🍓', es: ['fresa', 'fresas', true], ca: ['maduixa', 'maduixes', true], en: ['strawberry', 'strawberries'] },
+  { emoji: '🌽', es: ['mazorca', 'mazorcas', true], ca: ['panotxa', 'panotxes', true], en: ['corn cob', 'corn cobs'] },
+  { emoji: '🐑', es: ['oveja', 'ovejas', true], ca: ['ovella', 'ovelles', true], en: ['sheep', 'sheep'] },
+];
+
+/** "3 tomates" / "una zanahoria" / "dues pomes" */
+function amount(lang: Lang, n: number, t: Thing): string {
+  if (lang === 'en') return n === 1 ? `one ${t.en[0]}` : `${n} ${t.en[1]}`;
+  const [one, many, fem] = t[lang];
+  if (n === 1) return `${fem ? 'una' : 'un'} ${one}`;
+  return `${lang === 'ca' && n === 2 && fem ? 'dues' : n} ${many}`;
+}
+
+/** "¿Dónde hay 3 tomates?" */
+export function whereAre(lang: Lang, n: number, t: Thing): string {
+  if (lang === 'es') return `¿Dónde hay ${amount(lang, n, t)}?`;
+  if (lang === 'ca') return `On hi ha ${amount(lang, n, t)}?`;
+  return n === 1 ? `Where is ${amount(lang, n, t)}?` : `Where are ${amount(lang, n, t)}?`;
+}
+
+/** "¿Cuántos tomates hay?" */
+export function howMany(lang: Lang, t: Thing): string {
+  if (lang === 'es') return `¿${t.es[2] ? 'Cuántas' : 'Cuántos'} ${t.es[1]} hay?`;
+  if (lang === 'ca') return `${t.ca[2] ? 'Quantes' : 'Quants'} ${t.ca[1]} hi ha?`;
+  return `How many ${t.en[1]} are there?`;
+}
+
+/** "¿Me pones 3 manzanas en el remolque?" */
+export function putIt(lang: Lang, n: number, t: Thing): string {
+  if (lang === 'es') return `¿Me pones ${amount(lang, n, t)} en el remolque?`;
+  if (lang === 'ca') return `Em poses ${amount(lang, n, t)} al remolc?`;
+  return `Can you put ${amount(lang, n, t)} in the trailer?`;
+}
+
+/** "Hay 2. Bip quiere 3." */
+export function thereAre(lang: Lang, have: number, want: number, t: Thing): string {
+  const fem = lang !== 'en' && t[lang][2];
+  const f = (k: number) => (k === 1 ? (lang === 'en' ? 'one' : fem ? 'una' : 'uno') : k === 2 && lang === 'ca' && fem ? 'dues' : String(k));
+  const one = (k: number) => (lang === 'ca' && k === 1 && !fem ? 'un' : f(k));
+  if (lang === 'es') return `${have === 0 ? (fem ? 'No hay ninguna' : 'No hay ninguno') : `Hay ${f(have)}`}. Bip quiere ${f(want)}.`;
+  if (lang === 'ca') return `${have === 0 ? "No n'hi ha cap" : `N'hi ha ${one(have)}`}. En Bip en vol ${one(want)}.`;
+  return `${have === 0 ? 'There are none' : have === 1 ? 'There is one' : `There are ${have}`}. Bip wants ${f(want)}.`;
+}
 
 /** "Mira, aquí hay 3." */
 export function hereAre(lang: Lang, n: number): string {
@@ -330,31 +406,9 @@ export const BYE: Texts = { es: '¡Hasta mañana!', ca: 'Fins demà!', en: 'See 
 
 // ------------------------------------------------------------------ Camino
 
-/** "Avanza dos casillas." (el dado solo saca uno o dos) */
-export function moveIt(lang: Lang, k: number): string {
-  if (lang === 'es') return k === 1 ? 'Vamos a avanzar una casilla.' : 'Vamos a avanzar dos casillas.';
-  if (lang === 'ca') return k === 1 ? 'Avancem una casella.' : 'Avancem dues caselles.';
-  return k === 1 ? "Let's move one square." : "Let's move two squares.";
-}
-
 export const WHAT_NEXT: Texts = { es: '¿Qué número viene ahora?', ca: 'Quin número ve ara?', en: 'Which number comes next?' };
 
 // ------------------------------------------------------------------ Cargar
-
-/** "Pon 3 manzanas en el remolque." */
-export function putIt(lang: Lang, n: number): string {
-  if (lang === 'es') return n === 1 ? '¿Me pones una manzana en el remolque?' : `¿Me pones ${n} manzanas en el remolque?`;
-  if (lang === 'ca') return n === 1 ? 'Em poses una poma al remolc?' : `Em poses ${n === 2 ? 'dues' : n} pomes al remolc?`;
-  return n === 1 ? 'Can you put one apple in the trailer?' : `Can you put ${n} apples in the trailer?`;
-}
-
-/** "Hay 2. Bip quiere 3." */
-export function thereAre(lang: Lang, have: number, want: number): string {
-  const f = (k: number) => (k === 1 ? (lang === 'en' ? 'one' : 'una') : k === 2 && lang === 'ca' ? 'dues' : String(k));
-  if (lang === 'es') return `${have === 0 ? 'No hay ninguna' : `Hay ${f(have)}`}. Bip quiere ${f(want)}.`;
-  if (lang === 'ca') return `${have === 0 ? "No n'hi ha cap" : `N'hi ha ${f(have)}`}. En Bip en vol ${f(want)}.`;
-  return `${have === 0 ? 'There are none' : have === 1 ? 'There is one' : `There are ${have}`}. Bip wants ${f(want)}.`;
-}
 
 // --------------------------------------------------------------- Guirnalda
 

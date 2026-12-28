@@ -1,9 +1,10 @@
-// Toca: animales enormes que suben al remolque de Bip.
+// Toca: animales y cosas de la granja, enormes, que suben al remolque de Bip.
 // Nivel 0: clic en cualquiera y la voz dice su nombre.
-// Nivel 1: Bip pide un animal entre dos. Nivel 2: entre tres.
-// Nivel 3: se suman los animales salvajes. Nivel 4: entre cuatro.
+// Nivel 1: Bip pide uno entre dos. Nivel 2: entre tres.
+// Nivel 3: además de reconocerlo, hay que arrastrarlo hasta el remolque.
+// Nivel 4: se suman los animales salvajes. Nivel 5: entre cuatro, y se suelta en el sitio marcado.
 
-import { ANIMALS, nameIt, whereIs, WILD_ANIMALS, type Animal } from '../content';
+import { ANIMALS, DRAG_IT, FARM_THINGS, nameIt, whereIs, WILD_ANIMALS, type Animal } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, el, pick, popIn, Scope, shuffle, stagePoint } from '../core/fx';
@@ -23,6 +24,10 @@ interface Slot {
   node: HTMLElement;
   busy: boolean;
 }
+
+/** Nivel desde el que hay que arrastrar hasta el remolque, y desde el que hay un sitio concreto. */
+export const TAP_DRAG_FROM = 3;
+const TAP_SEAT_FROM = 5;
 
 /**
  * Animales de la sesión: como mucho tres que aún no reconoce en este idioma
@@ -54,8 +59,15 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
   const hasVoice = canAsk(lang);
   const level = () => (hasVoice ? levelOf('tap', lang) : 0);
   const start = level();
-  const slotX = start === 1 ? [530, 1070] : start >= 4 ? [245, 615, 985, 1355] : [400, 800, 1200];
-  const queue = sessionAnimals(lang, start >= 3 ? [...ANIMALS, ...WILD_ANIMALS] : ANIMALS);
+  const slotX = start === 1 ? [530, 1070] : start >= TAP_SEAT_FROM ? [245, 615, 985, 1355] : [400, 800, 1200];
+  const queue = sessionAnimals(lang, [...ANIMALS, ...FARM_THINGS, ...(start >= 4 ? WILD_ANIMALS : [])]);
+  const byDrag = start >= TAP_DRAG_FROM;
+  const toSeat = start >= TAP_SEAT_FROM;
+  // Dónde hay que soltar: el remolque entero o, en el nivel más alto, el sitio que toca.
+  const mark = el('div', toSeat ? 'dropmark seat' : 'dropmark', root);
+  /** El que ya ha reconocido y falta llevar al remolque. */
+  let pending: { i: number; slot: Slot } | null = null;
+  let dragging = false;
   let qi = 0;
   const slots: (Slot | null)[] = slotX.map(() => null);
   let count = 0;
@@ -81,6 +93,7 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
     node.addEventListener('pointerenter', () => !slot.busy && sfx.tick());
     node.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
+      e.preventDefault();
       tap(i);
     });
   }
@@ -123,6 +136,13 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
     lastTap = performance.now();
     recordTap();
 
+    if (pending) {
+      // Ya está reconocido: solo queda agarrarlo y llevarlo. Los demás saludan.
+      if (pending.slot === slot) grab();
+      else wiggle(slot.node);
+      return;
+    }
+
     if (target < 0 && level() > 0) {
       // Bip aún no ha dicho a quién llama: el animal saluda, pero no sube.
       wiggle(slot.node);
@@ -154,16 +174,64 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
       // Juego libre: una sesión completa basta para pasar a que Bip pida animales.
       explore('tap', lang, GOAL);
     }
-    slot.busy = true;
     slot.node.classList.remove('glow');
     target = -1;
     askId++;
+    if (byDrag) {
+      pending = { i, slot };
+      if (toSeat) {
+        mark.style.left = `${seatX(count)}px`;
+        mark.style.top = `${SEAT_Y}px`;
+      }
+      mark.classList.add('show');
+      sfx.pop();
+      // La primera vez se explica qué hay que hacer.
+      void say(count === 0 ? `${nameIt(lang, slot.animal)} ${DRAG_IT[lang]}` : nameIt(lang, slot.animal), lang);
+      grab();
+      return;
+    }
+    slot.busy = true;
     sfx.boing();
     burst(layer, slotX[i], SLOT_Y, 14, 230);
     slot.node.animate([{ scale: 1 }, { scale: 1.3, rotate: '-8deg' }, { scale: 1.3, rotate: '8deg' }, { scale: 1 }], { duration: 600 });
     void say(nameIt(lang, slot.animal), lang);
     s.timeout(() => board(i, slot), 1100);
   }
+
+  function grab() {
+    if (!pending) return;
+    dragging = true;
+    pending.slot.node.classList.add('drag');
+  }
+
+  s.on<PointerEvent>(window, 'pointermove', (e) => {
+    if (!dragging || !pending) return;
+    const p = stagePoint(e);
+    pending.slot.node.style.left = `${p.x}px`;
+    pending.slot.node.style.top = `${p.y}px`;
+  });
+  s.on<PointerEvent>(window, 'pointerup', (e) => {
+    if (!dragging || !pending) return;
+    dragging = false;
+    const { i, slot } = pending;
+    slot.node.classList.remove('drag');
+    const p = stagePoint(e);
+    const ok = toSeat ? Math.hypot(p.x - seatX(count), p.y - SEAT_Y) < 120 : p.x < 620 && p.y > 590;
+    if (!ok) {
+      // Fuera del remolque: vuelve a su sitio y la marca avisa de dónde va.
+      slot.node.style.left = `${slotX[i]}px`;
+      slot.node.style.top = `${SLOT_Y}px`;
+      sfx.tick();
+      mark.animate([{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], { duration: 500 });
+      return;
+    }
+    pending = null;
+    slot.busy = true;
+    mark.classList.remove('show');
+    sfx.boing();
+    burst(layer, p.x, p.y, 14, 200);
+    seated(i, slot);
+  });
 
   function board(i: number, slot: Slot) {
     const seat = count;
@@ -177,8 +245,13 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
       ],
       { duration: 700, easing: 'ease-in', fill: 'forwards' },
     );
-    anim.onfinish = () => {
-      if (!s.alive) return;
+    anim.onfinish = () => s.alive && seated(i, slot);
+  }
+
+  /** El animal o la cosa ya está en el remolque. */
+  function seated(i: number, slot: Slot) {
+    const seat = count;
+    {
       slot.node.remove();
       slots[i] = null;
       const rider = el('div', 'rider emoji', seats, slot.animal.emoji);
@@ -209,6 +282,7 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
   // En juego libre, si pasa un rato sin tocar nada, un animal llama la atención.
   s.interval(() => {
     if (target >= 0 || finished || performance.now() - lastTap < 8000) return;
+    if (pending) return wiggle(pending.slot.node);
     const free = slots.filter((sl): sl is Slot => !!sl && !sl.busy);
     if (free.length) wiggle(pick(free).node);
   }, 4000);

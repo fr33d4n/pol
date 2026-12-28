@@ -1,7 +1,7 @@
 // Guirnalda: los colores se repiten siguiendo una regla y falta uno.
-// Nivel 0: dos colores alternos (AB) y dos opciones. Nivel 1: también AAB y ABB.
-// Nivel 2: tres colores (ABC) y tres opciones. Nivel 3: AABB, ABCC, AABC.
-// Nivel 4: el hueco está en medio de la guirnalda, no al final.
+// Nivel 0: dos colores alternos (AB), el hueco al final y dos opciones.
+// Desde el nivel 1 hay tres opciones y cada regla nueva sale primero con el hueco al final
+// y, un nivel después, con el hueco en medio (marcado con * en la tabla).
 
 import { COLOURS, WHICH_COLOUR, yesWord, type Colour } from '../content';
 import { sfx } from '../core/audio';
@@ -14,7 +14,14 @@ import type { GameFactory } from '../types';
 const GOAL = 5;
 
 /** Reglas posibles en cada nivel: cada letra es un color. */
-const UNITS = [['AB'], ['AB', 'AAB', 'ABB'], ['ABC', 'AAB', 'ABB'], ['AABB', 'ABCC', 'AABC', 'ABC'], ['AB', 'AAB', 'ABB', 'ABC', 'AABB', 'ABCC']];
+const UNITS = [
+  ['AB'],
+  ['AB*', 'AAB', 'ABB'],
+  ['ABC', 'AAB*', 'ABB*'],
+  ['ABC*', 'AABB', 'ABCC'],
+  ['AABB*', 'ABCC*', 'AABC*', 'ABC*'],
+  ['ABAC*', 'ABCB*', 'AABC*', 'ABCC*', 'ABCD'],
+];
 
 const randInt = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
 
@@ -37,17 +44,18 @@ export const patternGame: GameFactory = ({ root, lang, done, progress }) => {
     layer.replaceChildren();
     const lv = levelOf('pattern', lang);
     const units = UNITS[Math.min(lv, UNITS.length - 1)];
-    let unit = pick(units);
-    while (units.length > 1 && unit === lastUnit) unit = pick(units);
-    lastUnit = unit;
+    let rule = pick(units);
+    while (units.length > 1 && rule === lastUnit) rule = pick(units);
+    lastUnit = rule;
+    const middle = rule.endsWith('*');
+    const unit = rule.replace('*', '');
     const u = unit.length;
     const used = shuffle(COLOURS).slice(0, new Set(unit).size);
-    const middle = lv >= 4;
     const total = middle ? Math.min(9, Math.max(7, 3 * u)) : randInt(Math.max(5, 2 * u + 1), Math.min(9, Math.max(7, 3 * u)));
     const gap = middle ? randInt(u, total - 2) : total - 1;
     const seq: Colour[] = Array.from({ length: total }, (_, i) => used[unit.charCodeAt(i % u) - 65]);
     const answer = seq[gap];
-    const wanted = lv < 2 ? 2 : 3;
+    const wanted = lv < 1 ? 2 : 3;
     const options = shuffle([...used, ...shuffle(COLOURS.filter((c) => !used.includes(c)))].slice(0, Math.max(wanted, used.length)));
     const xs = options.length === 2 ? [620, 980] : [480, 800, 1120];
     let firstTry = true;
@@ -105,7 +113,7 @@ export const patternGame: GameFactory = ({ root, lang, done, progress }) => {
       if (options[i] !== answer) {
         if (firstTry) {
           firstTry = false;
-          report('pattern', lang, false, unit);
+          report('pattern', lang, false, rule);
         }
         sfx.tick();
         b.classList.add('dim');
@@ -114,7 +122,7 @@ export const patternGame: GameFactory = ({ root, lang, done, progress }) => {
         return;
       }
       solved = true;
-      if (firstTry) report('pattern', lang, true, unit);
+      if (firstTry) report('pattern', lang, true, rule);
       sfx.chime(count);
       const f = flags[gap];
       f.className = 'flag emoji';

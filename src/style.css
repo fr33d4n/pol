@@ -783,6 +783,35 @@ button {
   border: 5px solid #a5d8ff;
 }
 
+/* Tramo de carretera desde el que conviene saltar; su borde derecho queda justo antes del charco. */
+.jzone {
+  position: absolute;
+  top: 735px;
+  height: 54px;
+  translate: -100% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 4px dashed rgba(255, 255, 255, 0.85);
+  background: repeating-linear-gradient(-45deg, rgba(81, 207, 102, 0.55) 0 16px, rgba(81, 207, 102, 0.25) 16px 32px);
+  color: #fff;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  transition: opacity 0.3s;
+}
+
+.jzone.go {
+  background: #51cf66;
+  border-style: solid;
+  box-shadow: 0 0 0 10px rgba(81, 207, 102, 0.4);
+  font-size: 44px;
+}
+
+.jzone.off {
+  opacity: 0;
+}
+
 .jstar {
   position: absolute;
   top: 430px;
@@ -1080,6 +1109,60 @@ button {
   font-size: 180px;
 }
 
+/* Arrastrar: lo que se lleva en la mano sigue al ratón sin retraso y por encima de todo. */
+.critter.drag,
+.apple.drag {
+  transition: none;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.critter.drag {
+  scale: 0.6;
+}
+
+.apple.drag {
+  scale: 1.25;
+}
+
+.critter {
+  transition:
+    scale 0.15s,
+    left 0.3s,
+    top 0.3s;
+}
+
+/* Dónde hay que soltar en "Tocar". */
+.dropmark {
+  position: absolute;
+  left: 310px;
+  top: 715px;
+  translate: -50% -50%;
+  width: 500px;
+  height: 170px;
+  border: 8px dashed #ffd21f;
+  border-radius: 30px;
+  background: rgba(255, 210, 31, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.dropmark.seat {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+}
+
+.dropmark.show {
+  opacity: 1;
+  animation: pulse 0.7s ease-in-out infinite alternate;
+}
+
+.crate.drop {
+  box-shadow: 0 0 0 10px rgba(255, 210, 31, 0.8);
+}
+
 /* --------------------------------------------------------------- Contar */
 
 .ccard {
@@ -1133,9 +1216,9 @@ button {
 .cask {
   position: absolute;
   left: 890px;
-  top: 270px;
+  top: 305px;
   translate: -50% -50%;
-  font-size: 200px;
+  font-size: 170px;
   -webkit-text-stroke: 14px #fff;
   paint-order: stroke fill;
   filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.15));
@@ -1162,11 +1245,67 @@ button {
   border: 2px dashed #d5dde3;
 }
 
-.dice {
-  display: grid;
-  grid-template-columns: repeat(3, 100px);
-  grid-auto-rows: 100px;
-  gap: 22px;
+/* Cosas de verdad en vez de puntos. */
+.dot.thing {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-style: normal;
+  text-align: center;
+  font-size: calc(var(--c) * 0.82);
+  line-height: var(--c);
+  width: var(--c);
+  height: var(--c);
+  transition: scale 0.15s;
+}
+
+.dot.thing.lit {
+  background: none;
+  scale: 1.35;
+  filter: drop-shadow(0 0 6px #ffd21f) drop-shadow(0 0 2px #d99a00);
+}
+
+.bunch {
+  --c: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.bunch.big {
+  --c: 112px;
+  gap: 14px;
+}
+
+.brow {
+  display: flex;
+  gap: 10px;
+}
+
+/* Lo que se está contando, junto al número que pide Bip. */
+.cwhat {
+  position: absolute;
+  left: 1060px;
+  top: 305px;
+  translate: -50% -50%;
+  font-size: 120px;
+  pointer-events: none;
+}
+
+/* Cuatro grupos: tarjetas más pequeñas. */
+.ccard.s4 {
+  width: 372px;
+  height: 372px;
+}
+
+.ccard.s4 > * {
+  zoom: 0.76;
+}
+
+.ccard.num.s4 {
+  width: 300px;
+  height: 220px;
 }
 
 .frame {

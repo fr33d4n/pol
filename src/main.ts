@@ -8,11 +8,12 @@ import {
   GIVE_BUTTON_TEXT,
   KEYS_ASK_TEXT,
   PARTY_TEXT,
-  PATH_HIDDEN_TEXT,
   SLEEP_TEXT,
   STORY,
   SYLL_READ_TEXT,
+  TAP_DRAG_TEXT,
   TAP_FIND_TEXT,
+  GIVE_DRAG_TEXT,
 } from './content';
 import { sfx, unlockAudio } from './core/audio';
 import { AVATARS, BIP_COLOURS, makeBip, paintBip } from './core/bip';
@@ -23,14 +24,14 @@ import { recordChapter, recordStory, recordTime, save, settings } from './core/s
 import { canAsk, onVoices, say, stopVoice, voiceName } from './core/voice';
 import { countGame } from './games/count';
 import { driveGame } from './games/drive';
-import { giveGame } from './games/give';
+import { GIVE_DRAG_FROM, giveGame } from './games/give';
 import { GAME_INFO, gameLabel } from './games/info';
 import { jumpGame } from './games/jump';
 import { keysGame } from './games/keys';
 import { pathGame } from './games/path';
 import { patternGame } from './games/pattern';
 import { syllGame } from './games/syll';
-import { tapGame } from './games/tap';
+import { TAP_DRAG_FROM, tapGame } from './games/tap';
 import { showParents } from './parents';
 import type { ChapterId, Game, GameFactory, Lang } from './types';
 
@@ -364,9 +365,8 @@ function chapterText(ch: ChapterId, lang: Lang): string {
   const lv = levelOf(ch, lang);
   if (ch === 'keys') return heroText((lv > 0 ? KEYS_ASK_TEXT : CHAPTER_TEXT.keys)[lang], lang, settings.avatar, settings.colour);
   if (ch === 'drive' && lv > 0) return DRIVE_ASK_TEXT[lang];
-  if (ch === 'tap' && lv > 0 && canAsk(lang)) return TAP_FIND_TEXT[lang];
-  if (ch === 'path' && lv >= 4) return PATH_HIDDEN_TEXT[lang];
-  if (ch === 'give' && lv > 0) return GIVE_BUTTON_TEXT[lang];
+  if (ch === 'tap' && lv > 0 && canAsk(lang)) return (lv >= TAP_DRAG_FROM ? TAP_DRAG_TEXT : TAP_FIND_TEXT)[lang];
+  if (ch === 'give' && lv > 0) return (lv >= GIVE_DRAG_FROM ? GIVE_DRAG_TEXT : GIVE_BUTTON_TEXT)[lang];
   if (ch === 'syll' && lv >= 4) return SYLL_READ_TEXT[lang];
   return CHAPTER_TEXT[ch][lang];
 }

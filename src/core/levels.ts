@@ -27,10 +27,10 @@ export const SKILLS: Record<ChapterId, SkillDef> = {
   drive: { id: () => 'drive', max: 6 },
   path: { id: () => 'path', max: 6 },
   // El vocabulario se aprende por separado en cada idioma.
-  tap: { id: (l) => `tap.${l}`, max: 4 },
+  tap: { id: (l) => `tap.${l}`, max: 5 },
   give: { id: () => 'give', max: 8 },
   count: { id: () => 'count', max: 17 },
-  pattern: { id: () => 'pattern', max: 4 },
+  pattern: { id: () => 'pattern', max: 5 },
   syll: { id: () => 'syll', max: 6 },
   jump: { id: () => 'jump', max: 5 },
 };

@@ -1,9 +1,11 @@
-// Contar: Bip pide una cantidad de globos y el niño toca el grupo que la tiene.
-// La escalera empieza con cantidades hasta 4 y dos opciones, y sube poco a poco
-// (más cantidad, más opciones, distractores más parecidos) hasta pasar de 100.
+// Contar: Bip pide una cantidad de cosas (globos, tomates, zanahorias...; cambian en cada
+// pregunta) y el niño toca el grupo que la tiene.
+// La escalera empieza con cantidades hasta 4 y dos grupos, y sube poco a poco
+// (más cantidad, tres y luego cuatro grupos, distractores más parecidos) hasta pasar de 100.
+// Hasta 20 se ven las cosas de verdad; a partir de ahí, puntos en marcos de diez.
 // Desde el nivel 4 a veces se invierte: se ve el grupo y hay que elegir el número.
 
-import { hereAre, HOW_MANY, whereAre, yes } from '../content';
+import { hereAre, howMany, THINGS, whereAre, yes } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, el, pick, popIn, Scope, shuffle, stagePoint, wait } from '../core/fx';
@@ -16,8 +18,6 @@ const GOAL = 6;
 /** Cantidad máxima en cada nivel. */
 export const COUNT_MAX = [4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200];
 
-/** Disposición tipo dado para 1-5, que se reconoce de un vistazo. */
-const DICE: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8] };
 
 interface Params {
   max: number;
@@ -31,7 +31,7 @@ interface Params {
 
 function params(level: number): Params {
   const i = Math.min(level, COUNT_MAX.length - 1);
-  return { max: COUNT_MAX[i], prev: i > 0 ? COUNT_MAX[i - 1] : 0, options: level < 2 ? 2 : 3, near: level >= 3, reverse: level >= 4 };
+  return { max: COUNT_MAX[i], prev: i > 0 ? COUNT_MAX[i - 1] : 0, options: level < 2 ? 2 : level < 5 ? 3 : 4, near: level >= 3, reverse: level >= 4 };
 }
 
 const randInt = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
@@ -55,33 +55,34 @@ function distractors(n: number, p: Params): number[] {
   return valid.slice(0, p.options - 1);
 }
 
-function frame(parent: HTMLElement, filled: number, dots: HTMLElement[]) {
+function frame(parent: HTMLElement, filled: number, dots: HTMLElement[], emoji?: string) {
   const f = el('div', 'frame', parent);
   for (let i = 0; i < 10; i++) {
     const on = i < filled;
-    const c = el('i', on ? 'dot' : 'hole', f);
+    const c = el('i', on ? (emoji ? 'dot thing emoji' : 'dot') : 'hole', f, on ? emoji : undefined);
     if (on) dots.push(c);
   }
 }
 
 /**
- * Dibuja n globos: como un dado hasta 5, en marcos de diez hasta 20 y, a partir
- * de ahí, en bloques de cien formados por diez marcos. Devuelve los globos.
+ * Dibuja n cosas: un montón en filas cortas hasta 10, marcos de diez hasta 20 y, a partir
+ * de ahí, puntos en bloques de cien formados por diez marcos. Devuelve las cosas.
  * `top` es la cantidad mayor de la pregunta: todas las opciones se dibujan con
  * el mismo formato y tamaño, para que la pista sea la cantidad y no el dibujo.
  */
-function renderDots(box: HTMLElement, n: number, top = n): HTMLElement[] {
+function renderDots(box: HTMLElement, n: number, top: number, emoji: string): HTMLElement[] {
   const dots: HTMLElement[] = [];
-  if (top <= 5) {
-    const grid = el('div', 'dice', box);
-    for (let i = 0; i < 9; i++) {
-      const on = DICE[n].includes(i);
-      const c = el('i', on ? 'dot' : '', grid);
-      if (on) dots.push(c);
+  if (top <= 10) {
+    // Filas de hasta tres (o de cinco si hay muchas), para que se puedan contar con la vista.
+    const perRow = top <= 6 ? 3 : 5;
+    const wrap = el('div', `bunch ${top <= 6 ? 'big' : ''}`, box);
+    for (let left = n; left > 0; left -= perRow) {
+      const row = el('div', 'brow', wrap);
+      for (let i = 0; i < Math.min(perRow, left); i++) dots.push(el('i', 'dot thing emoji', row, emoji));
     }
   } else if (top <= 20) {
     const wrap = el('div', 'frames', box);
-    for (let left = n; left > 0; left -= 10) frame(wrap, Math.min(10, left), dots);
+    for (let left = n; left > 0; left -= 10) frame(wrap, Math.min(10, left), dots, emoji);
   } else {
     const wrap = el('div', `hundreds ${top > 100 ? 'h2' : 'h1'}`, box);
     for (let left = n; left > 0; left -= 100) {
@@ -101,6 +102,7 @@ export const countGame: GameFactory = ({ root, lang, done, progress }) => {
   let finished = false;
   let trial = 0; // cambia en cada pregunta: lo pendiente de la anterior se descarta
   let last = 0;
+  let thing = THINGS[0];
   progress(0, GOAL);
 
   function next() {
@@ -113,9 +115,14 @@ export const countGame: GameFactory = ({ root, lang, done, progress }) => {
     let n = weak.length && Math.random() < 0.3 ? pick(weak) : pickTarget(p);
     while (n === last) n = pickTarget(p);
     last = n;
+    // Cada pregunta, una cosa distinta; la primera, globos.
+    if (my > 1) thing = pick(THINGS.filter((t) => t !== thing));
     const values = shuffle([n, ...distractors(n, p)]);
     const reverse = p.reverse && Math.random() < 0.4;
-    const xs = values.length === 2 ? (reverse ? [560, 1040] : [500, 1100]) : reverse ? [400, 800, 1200] : [290, 800, 1310];
+    const four = values.length === 4;
+    const xs = four
+      ? reverse ? [260, 620, 980, 1340] : [215, 605, 995, 1385]
+      : values.length === 2 ? (reverse ? [560, 1040] : [500, 1100]) : reverse ? [400, 800, 1200] : [290, 800, 1310];
     const cardY = reverse ? 725 : 630;
     const top = Math.max(...values);
     let firstTry = true;
@@ -129,18 +136,19 @@ export const countGame: GameFactory = ({ root, lang, done, progress }) => {
       const set = el('div', 'ccard ask', layer);
       set.style.left = '800px';
       set.style.top = '350px';
-      askDots = renderDots(set, n);
+      askDots = renderDots(set, n, n, thing.emoji);
     } else {
-      makeBip(layer, 230, 600, 280);
+      makeBip(layer, 230, 600, 310);
       el('div', 'cask', layer, String(n));
+      el('div', 'cwhat emoji', layer, thing.emoji);
     }
 
     const cards = values.map((v, i) => {
-      const c = el('div', reverse ? 'ccard num' : 'ccard', layer);
+      const c = el('div', `${reverse ? 'ccard num' : 'ccard'}${four ? ' s4' : ''}`, layer);
       c.style.left = `${xs[i]}px`;
       c.style.top = `${cardY}px`;
       if (reverse) c.textContent = String(v);
-      else renderDots(c, v, top);
+      else renderDots(c, v, top, thing.emoji);
       popIn(c);
       c.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
@@ -149,7 +157,7 @@ export const countGame: GameFactory = ({ root, lang, done, progress }) => {
       return c;
     });
 
-    const question = reverse ? HOW_MANY[lang] : whereAre(lang, n);
+    const question = reverse ? howMany(lang, thing) : whereAre(lang, n, thing);
     void say(question, lang);
     const repeat = () =>
       s.timeout(() => {

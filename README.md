@@ -33,13 +33,13 @@ Hay nueve juegos, pero cada historia usa solo cinco, para que la sesión sea cor
 |---|---|---|
 | ⌨️ Teclas | Encontrar letras y números en el teclado | Despierta a Bip pulsando tres teclas (o tocándolo con el ratón); después, la tecla que Bip pide. |
 | 🖱️ Conducir | Dirigir el ratón; reconocer números escritos | Bip sigue al ratón (sin clic) y explota la burbuja si se queda encima un momento; después, solo la del número que se pide: las demás rebotan. |
-| 🛣️ Camino | Orden de los números y cuál viene después | Avanza por un tablero recto de casillas numeradas según un dado de 1 o 2; después, con los números borrados, elige cuál viene ahora. |
-| 👆 Tocar | Vocabulario oral (por idioma) y clic | Clic en los animales; después, en el que Bip pide. |
-| 🍎 Cargar | Preparar una cantidad exacta y saber parar | Carga manzanas una a una hasta la cantidad pedida y avisa con el botón verde. |
-| 🎈 Contar | Relacionar número y cantidad | Toca el grupo de globos que tiene la cantidad pedida. |
+| 🛣️ Camino | Orden de los números y cuál viene después | Bip está en una casilla numerada y la siguiente está borrada: se elige qué número viene después para que avance. |
+| 👆 Tocar | Vocabulario oral (por idioma), clic y arrastrar | Clic en animales y cosas de la granja; después, en lo que Bip pide; más adelante hay que arrastrarlo al remolque. |
+| 🍎 Cargar | Preparar una cantidad exacta y saber parar | Carga fruta y hortalizas una a una (con clic; más adelante arrastrando) hasta la cantidad pedida y avisa con el botón verde. |
+| 🎈 Contar | Relacionar número y cantidad | Toca el grupo de cosas (globos, tomates, zanahorias…) que tiene la cantidad pedida. |
 | 🎏 Guirnalda | Descubrir la regla de una serie (lógica) | Elige el color que falta en una serie que se repite. |
 | 🎁 Sílabas | Oír cómo empieza una palabra; leer sílabas y palabras | Toca el dibujo que empieza por la vocal o sílaba pedida; más adelante, lee la sílaba o la palabra. Solo en castellano. |
-| ⬆️ Saltar | Pulsar una tecla en el momento justo | La barra espaciadora hace saltar a Bip sobre los charcos. |
+| ⬆️ Saltar | Pulsar una tecla en el momento justo | La barra espaciadora hace saltar a Bip sobre los charcos; una franja verde en la carretera marca cuándo. |
 
 ## Niveles que se ajustan solos
 
@@ -49,11 +49,11 @@ Cada juego tiene su propia escalera de niveles y todos empiezan en el más fáci
 |---|---|
 | Teclas | Cualquier tecla → vocales → las diez primeras letras → todo el abecedario → letras y números. Un dibujo del teclado señala la tecla; cada nivel tarda más en aparecer. |
 | Conducir | Cualquier burbuja → un número concreto hasta 5, 10, 20, 30, 50 y 100. |
-| Camino | Casillas 1-10 con ayuda → 1-10 → 11-20 → hasta 30 → números borrados hasta 20 → hasta 50 → hasta 100. |
-| Tocar (por idioma) | Libre → el animal pedido entre 2 → entre 3 → con animales salvajes → entre 4. Cada sesión usa pocos animales, mezclando nuevos y ya sabidos. |
-| Cargar | Hasta 3 (el juego para solo) → hasta 4, 5, 6, 8, 10, 12, 15 y 20 avisando él con el botón. Desde 6 la voz deja de contar con él. |
-| Contar | Hasta 4 con dos opciones muy distintas → hasta 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150 y 200, con tres opciones cada vez más parecidas. Desde 10, a veces se ve el grupo y se elige el número. |
-| Guirnalda | AB → AAB y ABB → ABC → AABB y ABCC → hueco en medio de la serie. |
+| Camino | Qué número viene después: hasta 5 y hasta 10 entre dos opciones → entre tres hasta 10, 20, 30, 50 y 100. |
+| Tocar (por idioma) | Libre → lo pedido entre 2 → entre 3 → arrastrándolo al remolque → con animales salvajes → entre 4 y soltándolo en el sitio marcado. Cada sesión usa pocas palabras, mezclando nuevas y ya sabidas. |
+| Cargar | Hasta 3 (el juego para solo) → hasta 4, 5, 6, 8, 10, 12, 15 y 20 avisando él con el botón. Desde 6 la voz deja de contar con él y hay que arrastrar cada cosa al remolque. |
+| Contar | Hasta 4 con dos grupos muy distintos → hasta 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150 y 200, con tres grupos cada vez más parecidos y cuatro desde 12. Desde 10, a veces se ve el grupo y se elige el número. Hasta 20 se ven las cosas; después, puntos en marcos de diez. |
+| Guirnalda | AB → hueco en medio de AB, y AAB y ABB → ABC, y hueco en medio de AAB y ABB → hueco en medio de ABC, y AABB y ABCC → huecos en medio de series largas → series de cuatro posiciones. Tres opciones desde el segundo nivel. |
 | Sílabas | Vocal inicial → sílabas con M y P → con L, S y T → más consonantes y dibujos parecidos → leer la sílaba sin oírla → leer palabras de dos sílabas → palabras más largas. |
 | Saltar | Bip se para ante cada charco → frena mucho → frena poco → no frena → va más rápido. |
 

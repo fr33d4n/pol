@@ -1,6 +1,9 @@
 // Salta: la barra espaciadora hace saltar a Bip por encima de los charcos.
 // Nivel 0: Bip se para delante de cada charco y espera. 1: frena mucho. 2: frena un poco.
 // 3: no frena. 4 y 5: va cada vez más rápido. Si no salta, chapotea (sin penalización).
+// Delante de cada charco, una franja verde en la carretera marca el tramo bueno para saltar:
+// cuando Bip la pisa, la franja y la barra del teclado dibujado se encienden. En los dos
+// niveles más rápidos la franja solo aparece después de haber pisado un charco.
 
 import { JUMP_WORD } from '../content';
 import { sfx } from '../core/audio';
@@ -26,6 +29,7 @@ interface Puddle {
   x: number;
   node: HTMLElement;
   star: HTMLElement;
+  zone: HTMLElement;
   passed: boolean;
   called: boolean;
 }
@@ -61,8 +65,18 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
   function spawn() {
     const node = el('div', 'puddle', layer);
     const star = el('div', 'jstar emoji', layer, '⭐');
-    puddles.push({ x: W + 200, node, star, passed: false, called: false });
+    const zone = el('div', 'jzone', layer, '⬆');
+    const [near, far] = zoneOf();
+    zone.style.width = `${far - near}px`;
+    if (level() >= 4 && !lastSplashed) zone.classList.add('off');
+    puddles.push({ x: W + 200, node, star, zone, passed: false, called: false });
   }
+
+  /** Tramo, en píxeles antes del charco, desde el que un salto lo pasa con margen. */
+  const zoneOf = (): [number, number] => {
+    const k = CRUISE[level()] / 340;
+    return [70 * k, 240 * k];
+  };
 
   function jump() {
     if (h > 0 || finished) return;
@@ -124,7 +138,10 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
     let targetSpeed = CRUISE[lv];
     if (waiting) targetSpeed = lv === 0 && dist < WAIT_STOP ? 0 : CRUISE[lv] * BRAKE[lv];
     speed += (targetSpeed - speed) * Math.min(1, dt * 10);
-    kbd.classList.toggle('now', dist < 520 && h === 0);
+    const [near, far] = zoneOf();
+    const inZone = !!ahead && dist >= near - 20 && dist <= far + 10 && h === 0;
+    kbd.classList.toggle('now', inZone);
+    ahead?.zone.classList.toggle('go', inZone);
     // "¡Salta!": siempre en los primeros niveles; después, solo tras haber pisado un charco.
     if (ahead && dist < 480 && !ahead.called) {
       ahead.called = true;
@@ -148,8 +165,10 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
       const prev = p.x;
       p.x -= move;
       p.node.style.left = p.star.style.left = `${p.x}px`;
+      p.zone.style.left = `${p.x - near}px`;
       if (!p.passed && prev > BIP_X && p.x <= BIP_X) {
         p.passed = true;
+        p.zone.classList.add('off');
         const ok = h > 40;
         lastSplashed = !ok;
         recordJump(ok);
@@ -160,6 +179,7 @@ export const jumpGame: GameFactory = ({ root, lang, done, progress }) => {
       if (p.x < -200) {
         p.node.remove();
         p.star.remove();
+        p.zone.remove();
         puddles.splice(puddles.indexOf(p), 1);
       }
     }

@@ -1,44 +1,39 @@
-// Camino: un tablero recto de casillas iguales numeradas, como el de los estudios
-// de Ramani y Siegler. Bip avanza una o dos casillas y se dice en voz alta el
-// número de cada casilla por la que pasa (no "uno, dos", sino "siete, ocho").
-// Niveles 0-3: las casillas tienen número; el dado dice cuántas avanzar
-// (1-10 con ayuda, 1-10, 11-20, hasta 30).
-// Niveles 4-6: los números de delante están borrados y hay que elegir cuál viene
-// después (hasta 20, hasta 50, hasta 100).
+// Camino: una fila de casillas numeradas, como el tablero de los estudios de Ramani y Siegler.
+// Bip está en una casilla y la siguiente tiene el número borrado: hay que decir qué número
+// viene después para que avance. Al pasar, se dice el número de la casilla en voz alta.
+// La escalera solo cambia hasta dónde llegan los números y cuántas opciones hay:
+// hasta 5 y hasta 10 con dos opciones; después tres opciones hasta 10, 20, 30, 50 y 100.
 
-import { moveIt, WHAT_NEXT } from '../content';
+import { WHAT_NEXT } from '../content';
 import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
-import { burst, el, pick, popIn, Scope, shuffle, stagePoint, wait } from '../core/fx';
+import { burst, el, popIn, Scope, shuffle, stagePoint, wait } from '../core/fx';
 import { levelOf, report } from '../core/levels';
 import { say } from '../core/voice';
 import type { GameFactory } from '../types';
 
 const randInt = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
 
-/** Hasta qué número llega el camino en cada nivel con los números borrados. */
-export const PATH_HIDDEN_MAX: Record<number, number> = { 4: 20, 5: 50, 6: 100 };
+/** Hasta qué número llega el camino en cada nivel. */
+export const PATH_MAX = [5, 10, 10, 20, 30, 50, 100];
 
 interface Board {
-  hidden: boolean;
   /** Número de la casilla de salida; las siguientes son start+1, start+2... */
   start: number;
   /** Casillas que hay que recorrer. */
   len: number;
-  /** Las casillas a las que toca ir se iluminan desde el principio. */
-  glow: boolean;
+  /** Números entre los que se elige. */
+  options: number;
 }
 
 function board(level: number): Board {
-  if (level >= 4) {
-    const max = PATH_HIDDEN_MAX[Math.min(level, 6)];
-    const len = 6;
-    // La mitad de las veces el tramo cruza una decena, que es donde cuesta.
-    const cross = randInt(1, max / 10 - 1) * 10 - randInt(2, 4);
-    const start = Math.max(0, Math.min(max - len, Math.random() < 0.5 ? cross : randInt(0, max - len)));
-    return { hidden: true, start, len, glow: false };
-  }
-  return { hidden: false, start: level === 2 ? 10 : level === 3 ? pick([0, 10, 20]) : 0, len: 10, glow: level === 0 };
+  const max = PATH_MAX[Math.min(level, PATH_MAX.length - 1)];
+  const len = level === 0 ? 5 : 6;
+  const options = level < 2 ? 2 : 3;
+  if (max <= 10) return { start: randInt(0, max - len), len, options };
+  // La mitad de las veces el tramo cruza una decena, que es donde cuesta.
+  const cross = randInt(1, max / 10 - 1) * 10 - randInt(2, 4);
+  return { start: Math.max(0, Math.min(max - len, Math.random() < 0.5 ? cross : randInt(0, max - len))), len, options };
 }
 
 export const pathGame: GameFactory = ({ root, lang, done, progress }) => {
@@ -46,21 +41,20 @@ export const pathGame: GameFactory = ({ root, lang, done, progress }) => {
   root.classList.add('meadow');
   const cfg = board(levelOf('path', lang));
   const { start, len } = cfg;
-  const pitch = cfg.hidden ? 184 : 136;
-  const tileY = cfg.hidden ? 440 : 570;
+  const pitch = 184;
+  const tileY = 440;
   const tileX = (i: number) => 800 + (i - len / 2) * pitch;
 
   const tiles = Array.from({ length: len + 1 }, (_, i) => {
-    const t = el('div', cfg.hidden ? 'tile big' : 'tile', root, cfg.hidden && i > 0 ? '?' : String(start + i));
+    const t = el('div', 'tile big', root, i > 0 ? '?' : String(start + i));
     t.style.left = `${tileX(i)}px`;
     t.style.top = `${tileY}px`;
     if (i === 0) t.classList.add('visited');
-    else if (cfg.hidden) t.classList.add('unknown');
+    else t.classList.add('unknown');
     return t;
   });
-  const die = el('div', 'die', root);
   const layer = el('div', 'layer', root);
-  const bip = makeBip(root, cfg.hidden ? 190 : 170, tileX(0), tileY - (cfg.hidden ? 135 : 118));
+  const bip = makeBip(root, 190, tileX(0), tileY - 135);
   bip.classList.add('hop');
 
   let pos = 0; // casilla en la que está Bip
@@ -96,48 +90,9 @@ export const pathGame: GameFactory = ({ root, lang, done, progress }) => {
       finished = true;
       s.timeout(done, 1500);
     } else {
-      s.timeout(cfg.hidden ? askNext : roll, 800);
+      s.timeout(askNext, 800);
     }
   }
-
-  // ------------------------------------------- Casillas con número: dado de uno o dos
-
-  function roll() {
-    if (finished) return;
-    const my = ++turn;
-    const k = Math.min(randInt(1, 2), len - pos);
-    dest = pos + k;
-    firstTry = true;
-    die.replaceChildren();
-    for (let i = 0; i < k; i++) el('i', '', die);
-    die.classList.add('show');
-    die.animate([{ rotate: '-200deg', scale: 0.4 }, { rotate: '0deg', scale: 1 }], { duration: 450, easing: 'ease-out' });
-    sfx.tick();
-    void say(moveIt(lang, k), lang);
-    const hint = () => {
-      for (let i = pos + 1; i <= dest; i++) tiles[i].classList.add('glow');
-    };
-    if (cfg.glow) hint();
-    else s.timeout(() => my === turn && hint(), 9000);
-  }
-
-  tiles.forEach((t, i) =>
-    t.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      if (cfg.hidden || busy || finished || dest <= pos) return;
-      if (i > pos && i <= dest) {
-        // Vale ir casilla a casilla o tocar directamente la de llegada.
-        void walk(i).then(() => pos === dest && s.alive && endTurn());
-        return;
-      }
-      // No es esa: se dice cuál es y se iluminan las que tocan.
-      firstTry = false;
-      sfx.tick();
-      t.animate([{ translate: '-50% -50%' }, { translate: '-56% -50%' }, { translate: '-44% -50%' }, { translate: '-50% -50%' }], { duration: 350 });
-      void say(String(start + i), lang);
-      for (let j = pos + 1; j <= dest; j++) tiles[j].classList.add('glow');
-    }),
-  );
 
   // ------------------------------------------- Números borrados: ¿cuál viene ahora?
 
@@ -151,10 +106,11 @@ export const pathGame: GameFactory = ({ root, lang, done, progress }) => {
     tiles[dest].classList.add('glow');
     const swapped = Number(String(n).split('').reverse().join(''));
     const cands = shuffle([n + 1, n - 1, n + 2, n - 2, n + 10, n - 10, swapped].filter((v, i, a) => v >= 0 && v !== n && a.indexOf(v) === i));
-    const values = shuffle([n, ...cands.slice(0, 2)]);
+    const values = shuffle([n, ...cands.slice(0, cfg.options - 1)]);
+    const xs = values.length === 2 ? [600, 1000] : [400, 800, 1200];
     const cards = values.map((v, i) => {
       const c = el('div', 'ccard num', layer, String(v));
-      c.style.left = `${[400, 800, 1200][i]}px`;
+      c.style.left = `${xs[i]}px`;
       c.style.top = '735px';
       popIn(c);
       c.addEventListener('pointerdown', (e) => {
@@ -195,6 +151,6 @@ export const pathGame: GameFactory = ({ root, lang, done, progress }) => {
     sfx.tick();
   });
 
-  s.timeout(cfg.hidden ? askNext : roll, 700);
+  s.timeout(askNext, 700);
   return { stop: () => s.dispose() };
 };
