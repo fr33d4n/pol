@@ -1,6 +1,7 @@
 // Teclado mágico. Las letras traen un dibujo que empieza por ellas y los números
 // traen esa cantidad de coches, contados en voz alta.
-// Nivel 0: cualquier tecla vale, para descubrir que el teclado hace cosas.
+// Nivel 0: cualquier tecla vale, para descubrir que el teclado hace cosas; también vale tocar a Bip con el ratón.
+// Las sesiones son cortas: tres teclas al principio, hasta cinco en los niveles altos.
 // Niveles 1-4: Bip pide una tecla concreta: vocales; las diez primeras letras;
 // todo el abecedario; letras y números. El dibujo del teclado que indica dónde
 // está la tecla aparece cada vez más tarde.
@@ -13,8 +14,12 @@ import { explore, levelOf, report, weakItems } from '../core/levels';
 import { say } from '../core/voice';
 import type { GameFactory } from '../types';
 
-const FREE_GOAL = 10;
-const ASK_GOAL = 5;
+/** Teclas (o toques) que despiertan a Bip en cada nivel. */
+const GOALS = [3, 3, 4, 5, 5];
+/** Teclas libres, sumando sesiones, antes de que Bip empiece a pedir una concreta. */
+const EXPLORE_GOAL = 9;
+const BIP_X = 800;
+const BIP_Y = 715;
 const LETTER_COLORS = ['#E8590C', '#1971C2', '#2F9E44', '#C2255C', '#7048E8', '#D9480F'];
 const VOWELS = ['A', 'E', 'I', 'O', 'U'];
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -29,7 +34,7 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
   const s = new Scope();
   root.classList.add('garage');
   el('div', 'door', root);
-  const bip = makeBip(root, 460, 800, 715);
+  const bip = makeBip(root, 460, BIP_X, BIP_Y);
   bip.classList.add('asleep');
   const zzz = el('div', 'zzz emoji', root, '💤');
   const layer = el('div', 'layer', root);
@@ -42,7 +47,7 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
   });
 
   const level = () => levelOf('keys', lang);
-  const goal = level() === 0 ? FREE_GOAL : ASK_GOAL;
+  const goal = GOALS[Math.min(level(), GOALS.length - 1)];
   let count = 0;
   let finished = false;
   let seq = 0; // cambia con cada tecla: cancela la cuenta en curso
@@ -110,9 +115,7 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     count++;
     progress(count, goal);
     zzz.style.opacity = String(1 - count / goal);
-    bip.animate([{ translate: '-50% -50%' }, { translate: '-50% calc(-50% - 26px)' }, { translate: '-50% -50%' }], {
-      duration: 240,
-    });
+    startle();
     if (count < goal) return;
     finished = true;
     clearTarget();
@@ -120,6 +123,23 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     bip.classList.remove('asleep');
     s.timeout(() => sfx.honk(), 500);
     s.timeout(done, 2000);
+  }
+
+  /** Bip se sobresalta: da un bote, se sacude y entreabre los ojos un instante. */
+  function startle() {
+    bip.animate(
+      [
+        { translate: '-50% -50%', rotate: '0deg' },
+        { translate: '-50% calc(-50% - 46px)', rotate: '-7deg' },
+        { translate: '-50% calc(-50% - 10px)', rotate: '6deg' },
+        { translate: '-50% calc(-50% - 22px)', rotate: '-4deg' },
+        { translate: '-50% -50%', rotate: '0deg' },
+      ],
+      { duration: 520, easing: 'ease-out' },
+    );
+    if (finished) return;
+    bip.classList.remove('asleep');
+    s.timeout(() => !finished && bip.classList.add('asleep'), 650);
   }
 
   function showMap() {
@@ -169,7 +189,7 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
       // Juego libre: todo vale y todo despierta un poco a Bip.
       if (ch) showKey(ch);
       else firework();
-      explore('keys', lang, FREE_GOAL);
+      explore('keys', lang, EXPLORE_GOAL);
       step();
       return;
     }
@@ -196,10 +216,17 @@ export const keysGame: GameFactory = ({ root, lang, done, progress }) => {
     s.timeout(() => my === askId && void say(pressIt(lang, t), lang), 1900);
   });
 
-  // El ratón no despierta a Bip, pero tampoco se queda mudo.
+  // Tocar a Bip con el ratón lo sobresalta; mientras cualquier tecla vale, también lo va despertando.
   s.on<PointerEvent>(root, 'pointerdown', (e) => {
     const p = stagePoint(e);
-    firework(p.x, p.y);
+    const onBip = Math.abs(p.x - BIP_X) < 250 && Math.abs(p.y - BIP_Y) < 140;
+    if (!onBip || finished) return firework(p.x, p.y);
+    sfx.boing();
+    burst(layer, p.x, p.y - 40, 8, 120);
+    if (level() === 0) {
+      explore('keys', lang, EXPLORE_GOAL);
+      step();
+    } else startle();
   });
 
   if (level() > 0) s.timeout(ask, 800);

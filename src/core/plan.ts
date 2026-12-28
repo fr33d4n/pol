@@ -7,7 +7,7 @@ import { STORY } from '../content';
 import type { ChapterId, Lang } from '../types';
 import { recentRate, skillOf, SKILLS } from './levels';
 import { stats, today } from './store';
-import { voiceName } from './voice';
+import { canAsk } from './voice';
 
 /** Capítulos por historia. */
 export const SESSION_SIZE = 5;
@@ -27,7 +27,7 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - D
 
 /** Juegos que se pueden jugar en este idioma. "Sílabas" solo existe en castellano y necesita voz. */
 export function available(lang: Lang): ChapterId[] {
-  return STORY.filter((ch) => ch !== 'syll' || (lang === 'es' && !!voiceName('es')));
+  return STORY.filter((ch) => ch !== 'syll' || (lang === 'es' && canAsk('es')));
 }
 
 export function played(ch: ChapterId, lang: Lang): boolean {

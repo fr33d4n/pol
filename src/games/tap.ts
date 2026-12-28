@@ -9,7 +9,7 @@ import { makeBip } from '../core/bip';
 import { burst, el, pick, popIn, Scope, shuffle, stagePoint } from '../core/fx';
 import { explore, levelOf, report } from '../core/levels';
 import { knownAnimals, recordFind, recordTap, stats } from '../core/store';
-import { say, voiceName } from '../core/voice';
+import { canAsk, say } from '../core/voice';
 import type { GameFactory, Lang } from '../types';
 
 const GOAL = 5;
@@ -51,7 +51,7 @@ export const tapGame: GameFactory = ({ root, lang, done, progress }) => {
   const layer = el('div', 'layer', root);
 
   // Sin voz en este idioma no se puede pedir un animal: se queda en tocar libremente.
-  const hasVoice = !!voiceName(lang);
+  const hasVoice = canAsk(lang);
   const level = () => (hasVoice ? levelOf('tap', lang) : 0);
   const start = level();
   const slotX = start === 1 ? [530, 1070] : start >= 4 ? [245, 615, 985, 1355] : [400, 800, 1200];

@@ -4,6 +4,7 @@
 // más adelante solo afecta a este archivo.
 
 import type { Lang } from '../types';
+import { settings } from './store';
 
 const LOCALE: Record<Lang, string> = { es: 'es-ES', ca: 'ca-ES', en: 'en-GB' };
 
@@ -64,12 +65,42 @@ export function voiceName(lang: Lang): string | null {
   return pickVoice(lang)?.name ?? null;
 }
 
+/** La voz del juego va a sonar de verdad: la ha elegido el adulto y existe en ese idioma. */
+export const speaks = (lang: Lang) => settings.narrator === 'voice' && !!pickVoice(lang);
+
+/** Alguien puede hacer las preguntas en voz alta: el adulto que lee o la voz del juego. */
+export const canAsk = (lang: Lang) => settings.narrator === 'parent' || !!pickVoice(lang);
+
+let capTimer = 0;
+
+/** Cuando lee el adulto, lo que diría la voz se escribe en pantalla para que lo diga él. */
+function caption(text: string) {
+  if (!/\p{L}{2}/u.test(text)) return; // los números sueltos de un recuento no hace falta escribirlos
+  const stage = document.getElementById('stage');
+  if (!stage) return;
+  let c = stage.querySelector<HTMLElement>('.caption');
+  if (!c) {
+    c = document.createElement('div');
+    c.className = 'caption';
+    stage.appendChild(c);
+  }
+  c.textContent = text;
+  clearTimeout(capTimer);
+  capTimer = window.setTimeout(() => c.remove(), Math.max(4000, text.length * 110));
+}
+
 let token = 0;
 const keep = new Set<SpeechSynthesisUtterance>(); // evita que el navegador las libere a medias
 
 /** Dice un texto interrumpiendo lo anterior. La promesa se resuelve al terminar o al ser interrumpido. */
 export function say(text: string, lang: Lang): Promise<void> {
   const my = ++token;
+  if (settings.narrator === 'parent') {
+    // Lee el adulto: el juego no habla, solo suena. Se deja el mismo hueco de tiempo que ocuparía la frase corta.
+    if (hasTTS) speechSynthesis.cancel();
+    caption(text);
+    return new Promise((resolve) => setTimeout(resolve, Math.min(2200, 350 + text.length * 45)));
+  }
   return new Promise((resolve) => {
     if (!hasTTS) return void setTimeout(resolve, 450);
     speechSynthesis.cancel();
@@ -106,4 +137,6 @@ export function say(text: string, lang: Lang): Promise<void> {
 export function stopVoice() {
   token++;
   if (hasTTS) speechSynthesis.cancel();
+  clearTimeout(capTimer);
+  document.querySelector('#stage .caption')?.remove();
 }

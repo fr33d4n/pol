@@ -1,7 +1,7 @@
 import './style.css';
 import {
   ANIMALS,
-  BYE,
+  heroText,
   CHAPTER_TEXT,
   DONE_TEXT,
   DRIVE_ASK_TEXT,
@@ -20,7 +20,7 @@ import { burst, el, H, rand, Scope, shuffle, stagePoint, W, wait } from './core/
 import { levelOf, nudge, SKILLS } from './core/levels';
 import { available, planStory, type Planned } from './core/plan';
 import { recordChapter, recordStory, recordTime, save, settings } from './core/store';
-import { onVoices, say, stopVoice, voiceName } from './core/voice';
+import { canAsk, onVoices, say, stopVoice, voiceName } from './core/voice';
 import { countGame } from './games/count';
 import { driveGame } from './games/drive';
 import { giveGame } from './games/give';
@@ -362,9 +362,9 @@ const STORY_SCENE: Record<ChapterId, string> = {
 /** El texto cambia cuando el niño ha subido de nivel y Bip ya pide cosas concretas. */
 function chapterText(ch: ChapterId, lang: Lang): string {
   const lv = levelOf(ch, lang);
-  if (ch === 'keys' && lv > 0) return KEYS_ASK_TEXT[lang];
+  if (ch === 'keys') return heroText((lv > 0 ? KEYS_ASK_TEXT : CHAPTER_TEXT.keys)[lang], lang, settings.avatar, settings.colour);
   if (ch === 'drive' && lv > 0) return DRIVE_ASK_TEXT[lang];
-  if (ch === 'tap' && lv > 0 && voiceName(lang)) return TAP_FIND_TEXT[lang];
+  if (ch === 'tap' && lv > 0 && canAsk(lang)) return TAP_FIND_TEXT[lang];
   if (ch === 'path' && lv >= 4) return PATH_HIDDEN_TEXT[lang];
   if (ch === 'give' && lv > 0) return GIVE_BUTTON_TEXT[lang];
   if (ch === 'syll' && lv >= 4) return SYLL_READ_TEXT[lang];
@@ -493,7 +493,8 @@ function sleep() {
   recordStory();
   const lang = settings.lang;
   const sc = newScene('night');
-  setBand(SLEEP_TEXT[lang]);
+  const sleepText = heroText(SLEEP_TEXT[lang], lang, settings.avatar, settings.colour);
+  setBand(sleepText);
   el('div', 'decor moon emoji', sc, '🌙');
   for (let i = 0; i < 18; i++) {
     const st = el('div', 'decor twinkle emoji', sc, '✨');
@@ -505,7 +506,7 @@ function sleep() {
   makeBip(sc, 400, W / 2, 715).classList.add('asleep');
   el('div', 'zzz emoji', sc, '💤');
   sfx.lullaby();
-  void say(settings.narrator === 'voice' ? SLEEP_TEXT[lang] : BYE[lang], lang);
+  if (settings.narrator === 'voice') void say(sleepText, lang);
 }
 
 showStart();

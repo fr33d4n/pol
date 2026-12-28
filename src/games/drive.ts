@@ -1,5 +1,6 @@
-// Conduce: Bip sigue al ratón, sin clic.
-// Nivel 0: atrapa cualquier burbuja (letras y números), solo para aprender a mover el ratón.
+// Conduce: Bip sigue al ratón, sin clic. Para explotar una burbuja hay que quedarse encima un momento
+// (se llena un aro): pasar el ratón a lo loco por la pantalla no sirve. La burbuja que no toca rebota.
+// Nivel 0: explota cualquier burbuja (letras y números), solo para aprender a mover el ratón.
 // Niveles 1-6: Bip pide un número concreto entre varias burbujas; el rango crece (5, 10, 20, 30, 50, 100).
 
 import { catchIt, FIRST_LETTERS, letterName } from '../content';
@@ -7,13 +8,17 @@ import { sfx } from '../core/audio';
 import { makeBip } from '../core/bip';
 import { burst, clamp, el, fadeOut, H, pick, popIn, rand, Scope, shuffle, stagePoint, W } from '../core/fx';
 import { explore, levelOf, report, weakItems } from '../core/levels';
-import { say, voiceName } from '../core/voice';
+import { say, speaks } from '../core/voice';
 import type { GameFactory } from '../types';
 
-const FREE_GOAL = 8;
-const ASK_GOAL = 6;
-const FREE_BUBBLES = 5;
-const REACH = 135; // distancia a la que Bip toca una burbuja
+const FREE_GOAL = 4;
+const ASK_GOAL = 4;
+/** Burbujas libres, sumando sesiones, antes de que Bip empiece a pedir una concreta. */
+const EXPLORE_GOAL = 8;
+const FREE_BUBBLES = 4;
+const REACH = 115; // distancia a la que Bip toca una burbuja
+/** Segundos que hay que aguantar encima de la burbuja para explotarla: [libre, pedida]. */
+const HOLD = [0.45, 0.6];
 const REACH_WRONG = 95; // la que no se pedía hay que tocarla de lleno: rozarla al pasar no cuenta como fallo
 const TOP = 250; // por debajo de la banda de texto
 const RANGES = [5, 10, 20, 30, 50, 100]; // niveles 1 a 6
@@ -31,6 +36,8 @@ interface Bubble {
   py: number;
   label: string;
   immune: number;
+  /** Segundos que lleva Bip encima. */
+  hold: number;
 }
 
 export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
@@ -47,7 +54,7 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
   // El número que busca Bip va en un bocadillo que lo acompaña.
   const prompt = el('div', 'dprompt', root);
   // Con voz, el número tarda un poco en verse: primero se escucha.
-  if (voiceName(lang)) prompt.classList.add('late');
+  if (speaks(lang)) prompt.classList.add('late');
 
   const level = () => levelOf('drive', lang);
   const goal = level() === 0 ? FREE_GOAL : ASK_GOAL;
@@ -97,7 +104,7 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
     const cls = `bubble${/\d/.test(label) ? ' num' : ''}${label.length === 2 ? ' wide' : label.length > 2 ? ' wider' : ''}`;
     const node = el('div', cls, layer, label);
     popIn(node);
-    bubbles.push({ node, x, y, vx: rand(-28, 28), vy: rand(-28, 28), px: 0, py: 0, label, immune: 0 });
+    bubbles.push({ node, x, y, vx: rand(-28, 28), vy: rand(-28, 28), px: 0, py: 0, label, immune: 0, hold: 0 });
   }
 
   /** Ajusta el número de burbujas al nivel actual. */
@@ -165,7 +172,7 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
   function popFree(b: Bubble) {
     pop(b);
     void say(/\d/.test(b.label) ? b.label : `${letterName(lang, b.label)}.`, lang);
-    explore('drive', lang, FREE_GOAL);
+    explore('drive', lang, EXPLORE_GOAL);
     if (!finishIfDone()) s.timeout(refill, 700);
   }
 
@@ -183,11 +190,14 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
   /** Ha tocado una que no era: la burbuja se aparta, se dice cuál es y se repite la petición. */
   function bump(b: Bubble, now: number) {
     const d = Math.hypot(b.x - bx, b.y - by) || 1;
-    b.px = ((b.x - bx) / d) * 320;
-    b.py = ((b.y - by) / d) * 320;
+    b.px = ((b.x - bx) / d) * 620;
+    b.py = ((b.y - by) / d) * 620;
     b.immune = now + 1500;
-    b.node.animate([{ rotate: '0deg' }, { rotate: '-12deg' }, { rotate: '12deg' }, { rotate: '0deg' }], { duration: 400 });
-    sfx.tick();
+    b.node.animate(
+      [{ scale: '1 1' }, { scale: '1.25 0.75' }, { scale: '0.85 1.15' }, { scale: '1.08 0.94' }, { scale: '1 1' }],
+      { duration: 450, easing: 'ease-out' },
+    );
+    sfx.boing();
     if (firstTry) {
       firstTry = false;
       report('drive', lang, false, target?.label);
@@ -226,8 +236,10 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
 
     const decay = Math.max(0, 1 - dt * 2.5);
     for (const b of [...bubbles]) {
-      b.x += (b.vx + b.px) * dt;
-      b.y += (b.vy + b.py) * dt;
+      // Mientras Bip la está explotando, la burbuja se queda quieta.
+      const still = b.hold > 0 ? 0 : 1;
+      b.x += (b.vx * still + b.px) * dt;
+      b.y += (b.vy * still + b.py) * dt;
       b.px *= decay;
       b.py *= decay;
       if (b.x < 110 || b.x > W - 110) {
@@ -242,11 +254,20 @@ export const driveGame: GameFactory = ({ root, lang, done, progress }) => {
       }
       b.node.style.left = `${b.x}px`;
       b.node.style.top = `${b.y}px`;
+      const free = level() === 0;
       const reach = target && b !== target ? REACH_WRONG : REACH;
-      if (finished || now < b.immune || Math.hypot(b.x - bx, b.y - by) >= reach) continue;
-      if (level() === 0) popFree(b);
-      else if (b === target) popTarget(b);
-      else if (target) bump(b, now);
+      const touching = !finished && now >= b.immune && Math.hypot(b.x - bx, b.y - by) < reach;
+      if (touching && !free && target && b !== target) {
+        bump(b, now);
+        continue;
+      }
+      const need = HOLD[free ? 0 : 1];
+      // Al apartarse, el aro se vacía enseguida: hay que quedarse de verdad.
+      b.hold = touching && (free || b === target) ? b.hold + dt : Math.max(0, b.hold - dt * 3);
+      b.node.style.setProperty('--hold', String(Math.min(1, b.hold / need)));
+      if (b.hold < need) continue;
+      if (free) popFree(b);
+      else popTarget(b);
     }
 
     // Si lleva un rato sin mover el ratón, se le enseña qué tocar.

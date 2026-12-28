@@ -126,14 +126,14 @@ type Texts = Record<Lang, string>;
 
 export const CHAPTER_TEXT: Record<ChapterId, Texts> = {
   keys: {
-    es: 'Bip, el coche amarillo, está dormido en su garaje. ¡Hoy hay fiesta en la granja! Pulsa las teclas mágicas para despertarlo.',
-    ca: 'En Bip, el cotxe groc, dorm al seu garatge. Avui hi ha festa a la granja! Prem les tecles màgiques per despertar-lo.',
-    en: 'Bip, the yellow car, is asleep in his garage. Today there is a party at the farm! Press the magic keys to wake him up.',
+    es: 'Bip, {hero}, está dormido en {home}. ¡Hoy hay fiesta en la granja! Pulsa tres teclas mágicas, o tócalo con el ratón, para despertarlo.',
+    ca: "En Bip, {hero}, dorm {home}. Avui hi ha festa a la granja! Prem tres tecles màgiques, o toca'l amb el ratolí, per despertar-lo.",
+    en: 'Bip, {hero}, is asleep {home}. Today there is a party at the farm! Press three magic keys, or click on him with the mouse, to wake him up.',
   },
   drive: {
-    es: '¡Bip ya está despierto! Pero el viento se ha llevado las letras y los números del cartel de la fiesta. Mueve el ratón para conducir a Bip y atraparlos.',
-    ca: "En Bip ja està despert! Però el vent s'ha endut les lletres i els números del cartell de la festa. Mou el ratolí per conduir en Bip i atrapar-los.",
-    en: 'Bip is awake! But the wind has blown away the letters and numbers from the party sign. Move the mouse to drive Bip and catch them.',
+    es: '¡Bip ya está despierto! Pero el viento se ha llevado las letras y los números del cartel de la fiesta. Mueve el ratón para llevar a Bip hasta ellos y quédate encima un momento para atraparlos.',
+    ca: "En Bip ja està despert! Però el vent s'ha endut les lletres i els números del cartell de la festa. Mou el ratolí per portar en Bip fins a ells i queda-t'hi a sobre un moment per atrapar-los.",
+    en: 'Bip is awake! But the wind has blown away the letters and numbers from the party sign. Move the mouse to take Bip to them and stay on top for a moment to catch them.',
   },
   tap: {
     es: 'Bip ha llegado a la granja. Los animales quieren ir a la fiesta. Toca a cada animal para que suba al remolque.',
@@ -174,15 +174,15 @@ export const CHAPTER_TEXT: Record<ChapterId, Texts> = {
 
 /** Textos de los capítulos cuando el niño ya ha subido de nivel y Bip pide algo concreto. */
 export const KEYS_ASK_TEXT: Texts = {
-  es: 'Bip, el coche amarillo, está dormido en su garaje. ¡Hoy hay fiesta en la granja! Busca en el teclado la tecla que pide Bip en sueños para despertarlo.',
-  ca: 'En Bip, el cotxe groc, dorm al seu garatge. Avui hi ha festa a la granja! Busca al teclat la tecla que demana en Bip en somnis per despertar-lo.',
-  en: 'Bip, the yellow car, is asleep in his garage. Today there is a party at the farm! Find on the keyboard the key Bip asks for in his dreams to wake him up.',
+  es: 'Bip, {hero}, está dormido en {home}. ¡Hoy hay fiesta en la granja! Busca en el teclado la tecla que pide Bip en sueños para despertarlo.',
+  ca: 'En Bip, {hero}, dorm {home}. Avui hi ha festa a la granja! Busca al teclat la tecla que demana en Bip en somnis per despertar-lo.',
+  en: 'Bip, {hero}, is asleep {home}. Today there is a party at the farm! Find on the keyboard the key Bip asks for in his dreams to wake him up.',
 };
 
 export const DRIVE_ASK_TEXT: Texts = {
-  es: '¡Bip ya está despierto! Pero el viento se ha llevado los números del cartel de la fiesta. Escucha qué número busca Bip y condúcelo hasta él con el ratón.',
-  ca: "En Bip ja està despert! Però el vent s'ha endut els números del cartell de la festa. Escolta quin número busca en Bip i porta'l fins a ell amb el ratolí.",
-  en: 'Bip is awake! But the wind has blown away the numbers from the party sign. Listen to which number Bip is looking for and drive him to it with the mouse.',
+  es: '¡Bip ya está despierto! Pero el viento se ha llevado los números del cartel de la fiesta. Escucha qué número busca Bip, llévalo con el ratón y quédate encima hasta que explote.',
+  ca: "En Bip ja està despert! Però el vent s'ha endut els números del cartell de la festa. Escolta quin número busca en Bip, porta'l amb el ratolí i queda-t'hi a sobre fins que exploti.",
+  en: 'Bip is awake! But the wind has blown away the numbers from the party sign. Listen to which number Bip is looking for, take him there with the mouse and stay on top until it pops.',
 };
 
 export const TAP_FIND_TEXT: Texts = {
@@ -219,9 +219,9 @@ export const PARTY_TEXT: Texts = {
 };
 
 export const SLEEP_TEXT: Texts = {
-  es: 'Bip está muy cansado. Vuelve a su garaje y se duerme. ¡Hasta mañana, Bip!',
-  ca: "En Bip està molt cansat. Torna al seu garatge i s'adorm. Fins demà, Bip!",
-  en: 'Bip is very tired. He drives back to his garage and falls asleep. See you tomorrow, Bip!',
+  es: 'Bip está muy cansado. Vuelve a {home} y se duerme. ¡Hasta mañana, Bip!',
+  ca: "En Bip està molt cansat. Se'n va a dormir {home}. Fins demà, Bip!",
+  en: 'Bip is very tired. Time to go to sleep {home}. See you tomorrow, Bip!',
 };
 
 // ------------------------------------------------------------ Frases sueltas
@@ -241,17 +241,66 @@ export const DONE_TEXT: Record<ChapterId, Texts> = {
 
 // ------------------------------------------------------ Peticiones de Bip
 
-/** "Atrapa el 7" */
+// Las peticiones se dicen con calma y en tono de invitación, no como órdenes.
+
+/** "¿Me llevas hasta el número 7?" */
 export function catchIt(lang: Lang, n: string): string {
-  return lang === 'en' ? `Catch number ${n}.` : `Atrapa el ${n}.`;
+  if (lang === 'es') return `¿Me llevas hasta el número ${n}?`;
+  if (lang === 'ca') return `Em portes fins al número ${n}?`;
+  return `Can you take me to number ${n}?`;
 }
 
-/** "Pulsa la eme" / "Pulsa el 4" */
+/** "Ahora busca la letra eme en el teclado y púlsala." */
 export function pressIt(lang: Lang, ch: string): string {
   const digit = /\d/.test(ch);
-  if (lang === 'es') return digit ? `Pulsa el ${ch}.` : `Pulsa la ${letterName(lang, ch)}.`;
-  if (lang === 'ca') return digit ? `Prem el ${ch}.` : `Prem la ${letterName(lang, ch)}.`;
-  return `Press ${ch}.`;
+  if (lang === 'es') return digit ? `Ahora busca el número ${ch} en el teclado y púlsalo.` : `Ahora busca la letra ${letterName(lang, ch)} en el teclado y púlsala.`;
+  if (lang === 'ca') return digit ? `Ara busca el número ${ch} al teclat i prem-lo.` : `Ara busca la lletra ${letterName(lang, ch)} al teclat i prem-la.`;
+  return digit ? `Now find the number ${ch} on the keyboard and press it.` : `Now find the letter ${ch} on the keyboard and press it.`;
+}
+
+// -------------------------------------------------------- El protagonista
+
+/** [artículo, nombre, femenino] por idioma, y si duerme en un garaje o en casa. */
+const HERO: Record<string, { es: [string, string, boolean]; ca: [string, string, boolean]; en: string; garage: boolean }> = {
+  car: { es: ['el', 'coche', false], ca: ['el ', 'cotxe', false], en: 'car', garage: true },
+  monster: { es: ['el', 'monster truck', false], ca: ['el ', 'monster truck', false], en: 'monster truck', garage: true },
+  tractor: { es: ['el', 'tractor', false], ca: ['el ', 'tractor', false], en: 'tractor', garage: true },
+  digger: { es: ['la', 'excavadora', true], ca: ["l'", 'excavadora', true], en: 'digger', garage: true },
+  train: { es: ['la', 'locomotora', true], ca: ['la ', 'locomotora', true], en: 'train', garage: true },
+  rocket: { es: ['el', 'cohete', false], ca: ['el ', 'coet', false], en: 'rocket', garage: true },
+  dino: { es: ['el', 'dinosaurio', false], ca: ['el ', 'dinosaure', false], en: 'dinosaur', garage: false },
+  dog: { es: ['el', 'perro', false], ca: ['el ', 'gos', false], en: 'dog', garage: false },
+  robot: { es: ['el', 'robot', false], ca: ['el ', 'robot', false], en: 'robot', garage: true },
+  dragon: { es: ['el', 'dragón', false], ca: ['el ', 'drac', false], en: 'dragon', garage: false },
+};
+
+/** Color en [masculino, femenino]. */
+const HERO_COLOUR: Record<string, { es: [string, string]; ca: [string, string]; en: string }> = {
+  yellow: { es: ['amarillo', 'amarilla'], ca: ['groc', 'groga'], en: 'yellow' },
+  red: { es: ['rojo', 'roja'], ca: ['vermell', 'vermella'], en: 'red' },
+  orange: { es: ['naranja', 'naranja'], ca: ['taronja', 'taronja'], en: 'orange' },
+  green: { es: ['verde', 'verde'], ca: ['verd', 'verda'], en: 'green' },
+  teal: { es: ['turquesa', 'turquesa'], ca: ['turquesa', 'turquesa'], en: 'turquoise' },
+  blue: { es: ['azul', 'azul'], ca: ['blau', 'blava'], en: 'blue' },
+  purple: { es: ['morado', 'morada'], ca: ['lila', 'lila'], en: 'purple' },
+  pink: { es: ['rosa', 'rosa'], ca: ['rosa', 'rosa'], en: 'pink' },
+};
+
+/** Rellena {hero} ("el dinosaurio verde") y {home} ("su garaje" / "su casa") según el personaje elegido. */
+export function heroText(text: string, lang: Lang, avatar: string, colour: string): string {
+  const h = HERO[avatar] ?? HERO.car;
+  const c = HERO_COLOUR[colour] ?? HERO_COLOUR.yellow;
+  let hero: string;
+  let home: string;
+  if (lang === 'en') {
+    hero = `the ${c.en} ${h.en}`;
+    home = h.garage ? 'in his garage' : 'at home';
+  } else {
+    const [art, noun, fem] = h[lang];
+    hero = lang === 'es' ? `${art} ${noun} ${c.es[fem ? 1 : 0]}` : `${art}${noun} ${c.ca[fem ? 1 : 0]}`;
+    home = lang === 'es' ? (h.garage ? 'su garaje' : 'su casa') : h.garage ? 'al seu garatge' : 'a casa seva';
+  }
+  return text.replace('{hero}', hero).replace('{home}', home);
 }
 
 /** "¿Dónde hay 3 globos?" */
@@ -283,9 +332,9 @@ export const BYE: Texts = { es: '¡Hasta mañana!', ca: 'Fins demà!', en: 'See 
 
 /** "Avanza dos casillas." (el dado solo saca uno o dos) */
 export function moveIt(lang: Lang, k: number): string {
-  if (lang === 'es') return k === 1 ? 'Avanza una casilla.' : 'Avanza dos casillas.';
-  if (lang === 'ca') return k === 1 ? 'Avança una casella.' : 'Avança dues caselles.';
-  return k === 1 ? 'Move one square.' : 'Move two squares.';
+  if (lang === 'es') return k === 1 ? 'Vamos a avanzar una casilla.' : 'Vamos a avanzar dos casillas.';
+  if (lang === 'ca') return k === 1 ? 'Avancem una casella.' : 'Avancem dues caselles.';
+  return k === 1 ? "Let's move one square." : "Let's move two squares.";
 }
 
 export const WHAT_NEXT: Texts = { es: '¿Qué número viene ahora?', ca: 'Quin número ve ara?', en: 'Which number comes next?' };
@@ -294,9 +343,9 @@ export const WHAT_NEXT: Texts = { es: '¿Qué número viene ahora?', ca: 'Quin n
 
 /** "Pon 3 manzanas en el remolque." */
 export function putIt(lang: Lang, n: number): string {
-  if (lang === 'es') return n === 1 ? 'Pon una manzana en el remolque.' : `Pon ${n} manzanas en el remolque.`;
-  if (lang === 'ca') return n === 1 ? 'Posa una poma al remolc.' : `Posa ${n === 2 ? 'dues' : n} pomes al remolc.`;
-  return n === 1 ? 'Put one apple in the trailer.' : `Put ${n} apples in the trailer.`;
+  if (lang === 'es') return n === 1 ? '¿Me pones una manzana en el remolque?' : `¿Me pones ${n} manzanas en el remolque?`;
+  if (lang === 'ca') return n === 1 ? 'Em poses una poma al remolc?' : `Em poses ${n === 2 ? 'dues' : n} pomes al remolc?`;
+  return n === 1 ? 'Can you put one apple in the trailer?' : `Can you put ${n} apples in the trailer?`;
 }
 
 /** "Hay 2. Bip quiere 3." */

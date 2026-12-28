@@ -410,8 +410,10 @@ button {
 
 .play-badge {
   position: absolute;
-  right: 18px;
-  bottom: 12px;
+  right: -26px;
+  bottom: -18px;
+  border: 6px solid #fff;
+  box-sizing: content-box;
   width: 84px;
   height: 84px;
   border-radius: 50%;
@@ -589,6 +591,17 @@ button {
   line-height: 1;
   color: #e8590c;
   pointer-events: none;
+}
+
+/* Aro que se llena mientras Bip se queda encima. */
+.bubble::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  background: conic-gradient(#2f9e44 calc(var(--hold, 0) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
 }
 
 .bubble.num {
@@ -1207,6 +1220,29 @@ button {
 .hundreds .frame {
   border-width: 2px;
   border-radius: 7px;
+}
+
+/* Lo que diría la voz, escrito para el adulto que lee. */
+.caption {
+  position: absolute;
+  left: 50%;
+  top: 138px;
+  translate: -50% 0;
+  z-index: 30;
+  max-width: 1300px;
+  width: max-content;
+  padding: 8px 28px;
+  background: rgba(20, 33, 61, 0.9);
+  color: #fff;
+  font-size: 34px;
+  font-weight: 700;
+  border-radius: 999px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.caption::before {
+  content: '🗣️ ';
 }
 
 /* -------------------------------------- Pantalla inicial: elegir a Bip */

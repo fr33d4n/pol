@@ -4,6 +4,8 @@ Juego educativo de ordenador para niños pequeños. Bip, el protagonista, vive u
 
 En la portada el niño elige con el ratón cómo es Bip: diez personajes (coche, monster truck, tractor, excavadora, locomotora, cohete, dinosaurio, perro, robot y dragón) y ocho colores. Todos están disponibles desde el principio y la elección se guarda. Los dibujos están en `src/core/bip.ts`.
 
+Con «La leo yo» el juego no habla: solo suena, y lo que diría la voz aparece escrito bajo el texto de la historia para que lo diga el adulto.
+
 ## Jugar
 
 Doble clic en `Jugar.bat`. Abre el juego en una ventana de Edge sin pestañas; al pulsar el botón de Bip entra en pantalla completa.
@@ -29,8 +31,8 @@ Hay nueve juegos, pero cada historia usa solo cinco, para que la sesión sea cor
 
 | Juego | Qué trabaja | Qué hace el niño |
 |---|---|---|
-| ⌨️ Teclas | Encontrar letras y números en el teclado | Despierta a Bip pulsando teclas; después, la tecla que Bip pide. |
-| 🖱️ Conducir | Dirigir el ratón; reconocer números escritos | Bip sigue al ratón (sin clic) y atrapa burbujas; después, el número que se pide. |
+| ⌨️ Teclas | Encontrar letras y números en el teclado | Despierta a Bip pulsando tres teclas (o tocándolo con el ratón); después, la tecla que Bip pide. |
+| 🖱️ Conducir | Dirigir el ratón; reconocer números escritos | Bip sigue al ratón (sin clic) y explota la burbuja si se queda encima un momento; después, solo la del número que se pide: las demás rebotan. |
 | 🛣️ Camino | Orden de los números y cuál viene después | Avanza por un tablero recto de casillas numeradas según un dado de 1 o 2; después, con los números borrados, elige cuál viene ahora. |
 | 👆 Tocar | Vocabulario oral (por idioma) y clic | Clic en los animales; después, en el que Bip pide. |
 | 🍎 Cargar | Preparar una cantidad exacta y saber parar | Carga manzanas una a una hasta la cantidad pedida y avisa con el botón verde. |

@@ -61,6 +61,10 @@ const wheel = (cx: number, cy: number, r: number) => `
     <rect x="${cx - 2}" y="${cy - r + 2}" width="4" height="${2 * r - 4}" fill="#777"/>
   </g>`;
 
+/** Brillo: una pincelada clara que da volumen. */
+const shine = (d: string, w = 5) =>
+  `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity=".55"/>`;
+
 /** Rueda grande con tacos y el centro del color elegido. */
 const bigWheel = (cx: number, cy: number, r: number) => `
   <g class="wheel">
@@ -91,6 +95,8 @@ const ART: Record<AvatarId, string> = {
   <path d="M76 26 L58 52 L104 52 L104 24 L84 24 Q79 24 76 26 Z" fill="${GLASS}" class="sd" stroke-width="3" stroke-linejoin="round"/>
   <path d="M112 24 L112 52 L166 52 L152 28 Q149 24 142 24 Z" fill="${GLASS}" class="sd" stroke-width="3" stroke-linejoin="round"/>
   <path d="M108 54 L108 90" class="sd" stroke-width="3"/>
+  ${shine('M30 66 Q34 60 44 58')}${shine('M74 18 Q80 16 96 16', 4)}
+  <path class="d" d="M118 66 h14 v5 h-14 Z" opacity=".7"/>
   ${eyes(127, 39, 9, 147, 40, 8)}
   ${cheek(172, 72)}${smile(180, 72, 18)}
   <ellipse cx="200" cy="61" rx="5" ry="7" fill="#FFF7C2" class="sd" stroke-width="2"/>
@@ -102,7 +108,9 @@ const ART: Record<AvatarId, string> = {
   <path d="M40 64 L74 84 M180 64 L146 84" stroke="#888" stroke-width="5"/>
   <path class="c sd" stroke-width="5" stroke-linejoin="round"
         d="M24 58 L24 40 Q24 32 32 32 L92 32 L104 12 Q108 5 118 5 L150 5 Q160 5 164 12 L174 32 L192 35 Q205 37 205 48 L205 58 Q205 64 199 64 L30 64 Q24 64 24 58 Z"/>
-  <path class="l" d="M30 42 L90 42 L90 51 L30 51 Z"/>
+  <path class="l" d="M30 44 L90 44 L90 52 L30 52 Z"/>
+  ${shine('M34 38 L84 38', 4)}${shine('M112 9 L140 9', 3)}
+  <path d="M96 44 l10 -6 l-2 6 l8 -2 l-12 10 l2 -7 Z" fill="#fff" opacity=".85"/>
   <path d="M112 13 L102 32 L167 32 L158 14 Q156 11 151 11 L117 11 Q114 11 112 13 Z" fill="${GLASS}" class="sd" stroke-width="3" stroke-linejoin="round"/>
   ${eyes(127, 23, 8, 146, 24, 7.5)}
   ${cheek(176, 49)}${smile(182, 49, 16)}
@@ -118,6 +126,7 @@ const ART: Record<AvatarId, string> = {
         d="M40 50 L106 50 L114 44 L188 44 Q202 44 202 58 L202 78 Q202 84 196 84 L40 84 Q34 84 34 78 L34 56 Q34 50 40 50 Z"/>
   <path d="M186 52 L186 78 M193 52 L193 78" class="sd" stroke-width="2.5" opacity=".6"/>
   <path class="l" d="M118 52 L176 52 L176 58 L118 58 Z"/>
+  ${shine('M42 11 L100 11', 3)}
   ${eyes(76, 33, 8.5, 95, 34, 8)}
   ${cheek(150, 68)}${smile(158, 67, 18)}
   <path d="M26 82 A38 38 0 0 1 102 82" fill="none" class="sd" stroke-width="7" stroke-linecap="round"/>
@@ -140,6 +149,8 @@ const ART: Record<AvatarId, string> = {
         d="M32 76 L32 52 Q32 44 40 44 L64 44 L70 18 Q72 11 79 11 L124 11 Q132 11 132 19 L132 44 L142 44 Q148 44 148 50 L148 76 Q148 80 144 80 L36 80 Q32 80 32 76 Z"/>
   <path d="M79 19 L74 44 L124 44 L124 19 Z" fill="${GLASS}" class="sd" stroke-width="3" stroke-linejoin="round"/>
   <path class="l" d="M40 52 L62 52 L62 60 L40 60 Z"/>
+  ${shine('M80 15 L118 15', 3)}
+  <path d="M40 68 h18 M40 73 h18" stroke="rgba(0,0,0,.25)" stroke-width="2.5" stroke-linecap="round"/>
   ${eyes(93, 31, 8, 111, 32, 7.5)}
   ${cheek(112, 62)}${smile(118, 61, 16)}
   <circle cx="134" cy="58" r="6" fill="#555"/>`,
@@ -152,6 +163,7 @@ const ART: Record<AvatarId, string> = {
   <path class="d" d="M104 44 Q104 27 117 27 Q130 27 130 44 Z"/>
   <rect class="c sd" x="72" y="42" width="126" height="44" rx="14" stroke-width="5"/>
   <path d="M98 44 L98 84 M138 44 L138 84" class="sd" stroke-width="3" opacity=".55"/>
+  ${shine('M84 49 L186 49', 4)}
   <rect class="c sd" x="26" y="18" width="60" height="68" rx="6" stroke-width="5"/>
   <rect class="d" x="18" y="9" width="76" height="12" rx="6"/>
   <rect x="37" y="29" width="38" height="26" rx="4" fill="${GLASS}" class="sd" stroke-width="3"/>
@@ -174,6 +186,7 @@ const ART: Record<AvatarId, string> = {
     <path class="c sd" stroke-width="5" stroke-linejoin="round" d="M58 34 L140 32 Q190 34 210 58 Q190 82 140 84 L58 82 Q48 58 58 34 Z"/>
     <path class="d" d="M172 37 Q198 44 210 58 Q198 72 172 79 Q179 58 172 37 Z"/>
     <path class="l" d="M66 36 L79 35.6 Q72 58 79 80.4 L66 80 Q59 58 66 36 Z"/>
+    ${shine('M84 40 L150 39', 4)}
     <circle cx="124" cy="58" r="22" fill="${GLASS}" class="sd" stroke-width="5"/>
     ${eyes(115, 54, 7.5, 133, 54, 7.5)}
     <path d="M116 66 Q124 73 132 66" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
@@ -181,38 +194,43 @@ const ART: Record<AvatarId, string> = {
 
   dino: `
   ${shadow(84, 104)}
-  <path class="d" d="M52 50 L62 30 L74 44 Z M80 38 L92 18 L104 34 Z M110 34 L122 20 L132 40 Z"/>
-  ${leg(114, 78, 'd', ' b')}
+  <path class="d" d="M54 64 L60 42 L76 52 Z M76 46 L88 22 L102 36 Z M104 32 L118 14 L130 32 Z"/>
+  ${leg(116, 80, 'd', ' b')}
   <path class="c sd" stroke-width="5" stroke-linejoin="round"
-        d="M6 76 Q38 52 70 42 Q100 28 128 40 Q138 44 146 36 L146 26 Q146 8 166 8 L192 8 Q212 8 212 28 L212 40 Q212 56 196 56 L172 56 Q168 72 150 82 Q130 94 96 93 Q60 92 40 84 Q20 80 6 76 Z"/>
-  <ellipse class="l" cx="108" cy="80" rx="36" ry="10"/>
-  ${leg(82, 80, 'c sd')}
+        d="M6 88 Q40 78 62 56 Q84 28 116 28 Q134 28 144 34 L144 24 Q144 6 164 6 L192 6 Q212 6 212 26 L212 38 Q212 54 196 54 L172 54 Q170 74 152 86 Q132 96 100 95 Q56 96 6 88 Z"/>
+  <path class="l" d="M92 92 Q130 92 148 80 Q158 72 160 60 Q140 58 122 72 Q106 84 92 92 Z"/>
+  <ellipse class="d" cx="86" cy="52" rx="5" ry="4" opacity=".45"/><ellipse class="d" cx="102" cy="44" rx="4" ry="3" opacity=".45"/><ellipse class="d" cx="72" cy="66" rx="4" ry="3" opacity=".45"/>
+  ${leg(84, 82, 'c sd')}
   <path d="M150 62 q12 2 14 12" fill="none" class="sd" stroke-width="6" stroke-linecap="round"/>
-  ${eyes(174, 25, 9, 194, 26, 8)}
-  <circle cx="206" cy="36" r="2" fill="${INK}"/>
-  <path d="M166 44 Q188 52 208 44" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-  <path d="M180 48.500 l4 6 l4 -5.400 Z M192 49 l4 5.500 l4 -6.300 Z" fill="#fff" stroke="${INK}" stroke-width="1"/>
-  ${cheek(162, 38)}`,
+  ${shine('M154 12 L186 12', 4)}
+  ${eyes(174, 23, 9, 194, 24, 8)}
+  <circle cx="206" cy="34" r="2" fill="${INK}"/>
+  <path d="M166 42 Q188 50 208 42" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M180 46.5 l4 6 l4 -5.4 Z M192 47 l4 5.5 l4 -6.3 Z" fill="#fff" stroke="${INK}" stroke-width="1"/>
+  ${cheek(162, 36)}`,
 
   dog: `
   ${shadow(80, 108)}
-  <g class="tail">${tube('M58 62 Q38 54 34 28', 9)}</g>
-  <g class="leg b"><rect class="d" x="80" y="78" width="15" height="32" rx="7.500"/></g>
-  <g class="leg"><rect class="d" x="138" y="78" width="15" height="32" rx="7.500"/></g>
-  <g class="leg"><rect class="c sd" stroke-width="4" x="58" y="78" width="17" height="32" rx="8.500"/></g>
-  <g class="leg b"><rect class="c sd" stroke-width="4" x="118" y="78" width="17" height="32" rx="8.500"/></g>
-  <rect class="c sd" stroke-width="5" x="46" y="48" width="116" height="44" rx="22"/>
-  <ellipse class="l" cx="100" cy="85" rx="34" ry="6"/>
-  <ellipse class="l" cx="84" cy="56" rx="16" ry="7"/>
-  <circle class="c sd" stroke-width="5" cx="164" cy="40" r="30"/>
-  <ellipse class="l sd" stroke-width="4" cx="191" cy="50" rx="18" ry="13"/>
-  <ellipse cx="203" cy="43" rx="6" ry="5" fill="#222"/>
-  <path d="M184 55 Q192 62 201 55" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-  <path class="d" d="M144 16 Q130 22 131 48 Q133 62 146 57 Q156 40 154 20 Q150 14 144 16 Z"/>
-  ${eyes(162, 33, 8, 179, 34, 7.5)}`,
+  <g class="tail">${tube('M58 58 Q38 50 34 22', 9)}</g>
+  <g class="leg b"><rect class="d" x="80" y="72" width="15" height="38" rx="7.5"/></g>
+  <g class="leg"><rect class="d" x="138" y="72" width="15" height="38" rx="7.5"/></g>
+  <g class="leg"><rect class="c sd" stroke-width="4" x="58" y="72" width="17" height="38" rx="8.5"/></g>
+  <g class="leg b"><rect class="c sd" stroke-width="4" x="118" y="72" width="17" height="38" rx="8.5"/></g>
+  <rect class="c sd" stroke-width="5" x="46" y="42" width="116" height="42" rx="21"/>
+  <ellipse class="l" cx="100" cy="78" rx="34" ry="5"/>
+  <ellipse class="l" cx="86" cy="52" rx="17" ry="8"/>
+  <path d="M134 62 Q146 74 164 72" fill="none" stroke="#E03131" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="74" r="5" fill="#FFD21F" stroke="#B8860B" stroke-width="1.5"/>
+  <circle class="c sd" stroke-width="5" cx="164" cy="36" r="30"/>
+  <ellipse class="l sd" stroke-width="4" cx="191" cy="46" rx="18" ry="13"/>
+  <ellipse cx="203" cy="39" rx="6" ry="5" fill="#222"/>
+  <path d="M184 51 Q192 58 201 51" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M189 55 q4 9 8 0 Z" fill="#FF7B8A" stroke="${INK}" stroke-width="1.5"/>
+  <path class="d" d="M144 12 Q130 18 131 44 Q133 58 146 53 Q156 36 154 16 Q150 10 144 12 Z"/>
+  ${eyes(162, 29, 8, 179, 30, 7.5)}`,
 
   robot: `
-  ${shadow(62)}
+  ${shadow(68)}
+  <g transform="translate(110 111) scale(1.1) translate(-110 -111)">
   <path d="M112 16 L112 7" stroke="#666" stroke-width="4"/><circle class="blink" cx="112" cy="6" r="5.500" fill="#FF5A5A"/>
   <g class="leg b"><rect x="124" y="88" width="14" height="16" fill="#777"/><rect class="d" x="120" y="101" width="30" height="10" rx="4"/></g>
   <g class="leg"><rect x="84" y="88" width="14" height="16" fill="#777"/><rect class="d" x="80" y="101" width="30" height="10" rx="4"/></g>
@@ -226,7 +244,9 @@ const ART: Record<AvatarId, string> = {
   <g class="eye-open"><circle cx="112" cy="29" r="6.500" fill="#7DF9FF"/><circle cx="138" cy="29" r="6.500" fill="#7DF9FF"/></g>
   <g class="eye-closed" fill="none" stroke="#7DF9FF" stroke-width="3" stroke-linecap="round"><path d="M106 30 L118 30"/><path d="M132 30 L144 30"/></g>
   <path d="M118 39 Q125 43 132 39" fill="none" stroke="#7DF9FF" stroke-width="2.500" stroke-linecap="round"/>
-  <rect class="c sd" stroke-width="4" x="80" y="58" width="15" height="28" rx="7.500"/><circle cx="87.500" cy="88" r="6.500" fill="#777"/>`,
+  <rect class="c sd" stroke-width="4" x="80" y="58" width="15" height="28" rx="7.500"/><circle cx="87.500" cy="88" r="6.500" fill="#777"/>
+  ${shine('M70 19 L78 19', 4)}
+  </g>`,
 
   dragon: `
   ${shadow(80, 104)}
@@ -237,6 +257,8 @@ const ART: Record<AvatarId, string> = {
   <g class="leg b"><rect class="d" x="108" y="84" width="16" height="26" rx="8"/></g>
   ${blob(`<ellipse cx="98" cy="70" rx="44" ry="26"/><path d="M122 54 Q136 40 146 32 L172 60 Q150 80 132 86 Z"/><circle cx="164" cy="38" r="28"/><ellipse cx="190" cy="47" rx="19" ry="15"/>`)}
   <ellipse class="l" cx="110" cy="83" rx="26" ry="10"/>
+  <path d="M96 80 h28 M100 86 h22" stroke="rgba(0,0,0,.12)" stroke-width="2" stroke-linecap="round"/>
+  ${shine('M150 16 Q160 12 170 14', 4)}
   ${leg(74, 84, 'c sd')}
   <g class="wing"><path class="l sd" stroke-width="4" stroke-linejoin="round" d="M98 58 Q88 22 56 6 Q62 24 52 34 Q66 34 66 48 Q78 44 82 58 Z"/></g>
   ${eyes(160, 31, 8.5, 179, 32, 8)}
